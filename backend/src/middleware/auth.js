@@ -1,3 +1,4 @@
+import { jwtSecret } from '../config/environment.js';
 import jwt from 'jsonwebtoken';
 
 export const verifyToken = (req, res, next) => {
@@ -8,7 +9,7 @@ export const verifyToken = (req, res, next) => {
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret');
+    const decoded = jwt.verify(token, jwtSecret);
     req.user = {
       userId: decoded.userId,
       role: decoded.role || 'user'

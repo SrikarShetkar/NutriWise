@@ -1,7 +1,7 @@
 export const validateRegistration = (req, res, next) => {
-  const { username, email, password, confirmPassword } = req.body;
+  const { username, email, password, confirmPassword } = req.body || {};
 
-  if (!username || !email || !password || !confirmPassword) {
+  if (![username, email, password, confirmPassword].every(value => typeof value === "string" && value.trim())) {
     return res.status(400).json({ error: 'All fields are required' });
   }
 

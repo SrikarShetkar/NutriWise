@@ -1,3 +1,5 @@
+import 'dotenv/config';
+import { mkdirSync } from 'node:fs';
 import bcrypt from 'bcryptjs';
 import sqlite3 from 'sqlite3';
 import path from 'path';
@@ -8,13 +10,18 @@ const __dirname = path.dirname(__filename);
 
 const DATABASE_PATH = process.env.DATABASE_PATH || path.join(__dirname, '../../data/nutriwise.db');
 
-const db = new sqlite3.Database(DATABASE_PATH, (err) => {
-  if (err) {
-    console.error('Database connection error:', err);
-  } else {
-    console.log('Connected to SQLite database');
-    initializeDatabase();
-  }
+mkdirSync(path.dirname(DATABASE_PATH), { recursive: true });
+// Finish schema creation before either the seed script or HTTP server can read it.
+const db = await new Promise((resolve, reject) => {
+  const connection = new sqlite3.Database(DATABASE_PATH, error => {
+    if (error) reject(error);
+    else resolve(connection);
+  });
+});
+db.configure('busyTimeout', 5000);
+initializeDatabase();
+await new Promise((resolve, reject) => {
+  db.get('SELECT id FROM foods LIMIT 1', error => error ? reject(error) : resolve());
 });
 
 function initializeDatabase() {
@@ -94,9 +101,9 @@ function initializeDatabase() {
       }
 
       const adminCount = row?.count || 0;
-      if (adminCount === 0) {
-        const hashedPassword = await bcrypt.hash(process.env.DEFAULT_ADMIN_PASSWORD || 'Admin@123', 10);
-        const adminEmail = process.env.DEFAULT_ADMIN_EMAIL || 'admin@nutriwise.com';
+      if (adminCount === 0 && process.env.DEFAULT_ADMIN_EMAIL && process.env.DEFAULT_ADMIN_PASSWORD?.length >= 12) {
+        const hashedPassword = await bcrypt.hash(process.env.DEFAULT_ADMIN_PASSWORD, 10);
+        const adminEmail = process.env.DEFAULT_ADMIN_EMAIL;
         const adminUsername = process.env.DEFAULT_ADMIN_USERNAME || 'nutriadmin';
 
         db.run(

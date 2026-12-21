@@ -1,4 +1,6 @@
+import './config/environment.js';
 import express from 'express';
+import db from './config/database.js';
 import { register, login, logout } from './controllers/authController.js';
 import { getUserProfile, createOrUpdateProfile, calculateBMI, deleteProfile } from './controllers/profileController.js';
 import { getAllFoods, getFoodById, searchFoods, getFoodsByCategory, getCategories, getFoodNutrition } from './controllers/foodsController.js';
@@ -11,9 +13,7 @@ import verifyToken from './middleware/auth.js';
 import { validateRegistration, validateProfile } from './middleware/validate.js';
 import errorHandler from './middleware/errorHandler.js';
 import cors from 'cors';
-import dotenv from 'dotenv';
 
-dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -133,7 +133,13 @@ app.get('/', (req, res) => {
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
-  res.json({ message: 'NutriWise Backend is running', timestamp: new Date() });
+  db.get('SELECT id FROM users LIMIT 1', error => {
+    res.set('Cache-Control', 'no-store');
+    res.status(error ? 503 : 200).json({
+      status: error ? 'unavailable' : 'ready',
+      timestamp: new Date()
+    });
+  });
 });
 
 // Error handler (must be last)

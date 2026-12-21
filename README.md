@@ -13,42 +13,15 @@ NutriWise is a full-stack web application that generates personalized meal plans
 
 ## Tech Stack
 
-### Frontend
-- HTML
-- CSS
-- JavaScript
-
-### Backend
-- Node.js
-- Express.js
-
-### Database
-- MySQL
-
-## Project Structure
-
-```
-frontend/
-backend/
-```
+The frontend uses React and Vite. The Express backend stores records in SQLite.
 
 ## Installation
 
-```bash
-git clone https://github.com/yourusername/NutriWise.git
-cd NutriWise
+Run `npm ci` in each of `backend` and `frontend`. In the backend, copy `.env.example` to `.env` and set JWT_SECRET to a unique random value generated with `openssl rand -hex 32`. Set ALLOWED_ORIGINS to the actual frontend origin. The server rejects a missing signing secret.
 
-# Install frontend dependencies
-cd frontend
-npm install
+Run `npm run seed` in the backend to load foods, then `npm start`. Run `npm run dev` in the frontend. Run `npm test` in the backend to check account policy.
 
-# Install backend dependencies
-cd ../backend
-npm install
-
-# Start the application
-npm start
-```
+To provision a first administrator, set DEFAULT_ADMIN_EMAIL and DEFAULT_ADMIN_PASSWORD (12 or more characters) for one startup and then remove them. Existing databases retain their accounts. Back up existing data before updating and reset any previously shared administrator credentials. Rotating JWT_SECRET ends existing sessions.
 
 ## Future Improvements
 - AI-powered meal recommendations

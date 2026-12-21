@@ -1,9 +1,11 @@
+import { registrationFields } from '../config/policy.js';
+import { jwtSecret } from '../config/environment.js';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import db from '../config/database.js';
 
 export const register = async (req, res) => {
-  const { username, email, password, role = 'user' } = req.body;
+  const { username, email, password, role } = registrationFields(req.body);
 
   try {
     // Normalize email (trim and lowercase)
@@ -28,11 +30,14 @@ export const register = async (req, res) => {
         'INSERT INTO users (username, email, password, role) VALUES (?, ?, ?, ?)',
         [normalizedUsername, normalizedEmail, hashedPassword, role],
         function(err) {
+          if (err?.code === 'SQLITE_CONSTRAINT') {
+            return res.status(409).json({ error: 'Username or email already registered' });
+          }
           if (err) {
             return res.status(500).json({ error: 'Failed to create user' });
           }
 
-          const token = jwt.sign({ userId: this.lastID, role }, process.env.JWT_SECRET || 'secret', {
+          const token = jwt.sign({ userId: this.lastID, role }, jwtSecret, {
             expiresIn: '7d',
           });
 
@@ -51,7 +56,10 @@ export const register = async (req, res) => {
 };
 
 export const login = async (req, res) => {
-  const { email, password } = req.body;
+  const { email, password } = req.body || {};
+  if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
+    return res.status(400).json({ error: 'Email and password are required' });
+  }
 
   try {
     // Normalize email (trim and lowercase)
@@ -63,16 +71,16 @@ export const login = async (req, res) => {
       }
 
       if (!user) {
-        return res.status(401).json({ error: 'Email not found. Please register first.' });
+        return res.status(401).json({ error: 'Invalid email or password.' });
       }
 
       const isPasswordValid = await bcrypt.compare(password, user.password);
 
       if (!isPasswordValid) {
-        return res.status(401).json({ error: 'Incorrect password' });
+        return res.status(401).json({ error: 'Invalid email or password.' });
       }
 
-      const token = jwt.sign({ userId: user.id, role: user.role }, process.env.JWT_SECRET || 'secret', {
+      const token = jwt.sign({ userId: user.id, role: user.role }, jwtSecret, {
         expiresIn: '7d',
       });
 
