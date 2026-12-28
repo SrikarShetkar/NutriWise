@@ -116,12 +116,13 @@ export const getNutritionTrends = (req, res) => {
       SUM(carbs) as totalCarbs,
       SUM(fats) as totalFats
     FROM food_logs
-    WHERE userId = ? AND date >= date('now', '-' || ? || ' days')
+    WHERE userId = ? AND date >= ?
     GROUP BY date
     ORDER BY date DESC
   `;
 
-  db.all(query, [userId, days], (err, trends) => {
+  if(!Number.isInteger(Number(days))||Number(days)<1||Number(days)>366) return res.status(400).json({error:'Invalid days'});
+  db.all(query, [userId, new Date(Date.now()-Number(days)*86400000).toISOString().slice(0,10)], (err, trends) => {
     if (err) {
       return res.status(500).json({ error: 'Database error' });
     }

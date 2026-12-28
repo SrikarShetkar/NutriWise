@@ -1,61 +1,15 @@
 import db from '../config/database.js';
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-const seedDatabase = () => {
-  const foodsPath = path.join(__dirname, '../../data/foods.json');
-
-  try {
-    const foodsData = JSON.parse(fs.readFileSync(foodsPath, 'utf8'));
-
-    db.serialize(() => {
-      // Check if foods already exist
-      db.get('SELECT COUNT(*) as count FROM foods', (err, result) => {
-        if (err) {
-          console.error('Error checking existing foods:', err);
-          return;
-        }
-
-        if (result.count > 0) {
-          console.log(`Database already has ${result.count} foods. Skipping seed.`);
-          return;
-        }
-
-        // Insert foods
-        foodsData.filter(food=>typeof food.name==='string').forEach((food) => {
-          const stmt = db.prepare(
-            `INSERT INTO foods (name, category, calories, protein, carbs, fats, fiber, vitamins, minerals, price, storageLife, prepTime, healthBenefits, source)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-          );
-
-          stmt.run(
-            food.name,
-            food.category,
-            food.calories,
-            food.protein,
-            food.carbs,
-            food.fats,
-            food.fiber,
-            food.vitamins ? JSON.stringify(food.vitamins) : null,
-            food.minerals ? JSON.stringify(food.minerals) : null,
-            food.price,
-            food.storageLife,
-            food.prepTime,
-            food.healthBenefits,
-            food.source || 'Legacy, unverified'
-          );
-        });
-
-        console.log(`Successfully seeded ${foodsData.length} foods to the database`);
-      });
-    });
-  } catch (error) {
-    console.error('Error seeding database:', error.message);
+import { readFileSync } from 'node:fs';
+const get=(sql)=>new Promise((resolve,reject)=>db.get(sql,(e,r)=>e?reject(e):resolve(r)));
+const run=(sql,args)=>new Promise((resolve,reject)=>db.run(sql,args,e=>e?reject(e):resolve()));
+try {
+  const {count}=await get('SELECT COUNT(*) AS count FROM foods');
+  if(count) console.log('Existing foods preserved; skipping legacy seed.');
+  else {
+    const foods=JSON.parse(readFileSync(new URL('../../data/foods.json',import.meta.url))).filter(f=>typeof f.name==='string');
+    for(const f of foods) await run('INSERT INTO foods (name,category,calories,protein,carbs,fats,fiber,vitamins,minerals,price,storageLife,prepTime,healthBenefits,source) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+      [f.name,f.category,f.calories,f.protein,f.carbs,f.fats,f.fiber,f.vitamins?JSON.stringify(f.vitamins):null,f.minerals?JSON.stringify(f.minerals):null,f.price,f.storageLife,f.prepTime,f.healthBenefits,f.source||'Legacy, unverified']);
+    console.log('Imported existing legacy catalogue records:',foods.length);
   }
-};
-
-seedDatabase();
+} catch(e){console.error('Legacy seed failed:',e.code||'database error');process.exitCode=1;}
+finally{await new Promise(resolve=>db.close(resolve));}

@@ -85,7 +85,7 @@ studio.get('/choices',route(async(req,res)=>{
 studio.put('/choices/:day',route(async(req,res)=>{
   const day=req.params.day; const {choice,mode}=req.body;
   if(!validDay(day)|| (choice!==undefined && (typeof choice!=='string'||!/^\d{1,2}(?:-\d{1,2}){3}$/.test(choice)||choice.split('-').some((v,i)=>Number(v)!==0&&(Number(v)<i*4+1||Number(v)>i*4+4)))) ||(mode!==undefined&&!['cook','order'].includes(mode))||(choice===undefined&&mode===undefined))return res.status(400).json({error:'Invalid planner choice'});
-  await run('INSERT INTO weekly_choices (userId,day,choice,mode) VALUES (?,?,?,?) ON CONFLICT(userId,day) DO UPDATE SET choice=COALESCE(excluded.choice,choice),mode=COALESCE(excluded.mode,mode)',[req.user.userId,day,choice??null,mode??null]);
+  await run('INSERT INTO weekly_choices (userId,day,choice,mode) VALUES (?,?,?,?) ON CONFLICT(userId,day) DO UPDATE SET choice=COALESCE(excluded.choice,weekly_choices.choice),mode=COALESCE(excluded.mode,weekly_choices.mode)',[req.user.userId,day,choice??null,mode??null]);
   res.json({ok:true});
 }));
 studio.get('/preferences',route(async(req,res)=>{

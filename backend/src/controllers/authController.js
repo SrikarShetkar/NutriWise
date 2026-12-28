@@ -30,7 +30,7 @@ export const register = async (req, res) => {
         'INSERT INTO users (username, email, password, role) VALUES (?, ?, ?, ?)',
         [normalizedUsername, normalizedEmail, hashedPassword, role],
         function(err) {
-          if (err?.code === 'SQLITE_CONSTRAINT') {
+          if (['SQLITE_CONSTRAINT','23505'].includes(err?.code)) {
             return res.status(409).json({ error: 'Username or email already registered' });
           }
           if (err) {

@@ -82,11 +82,11 @@ export const getWeeklyStats = (req, res) => {
       SUM(fats) as totalFats,
       COUNT(*) as mealCount
     FROM food_logs
-    WHERE userId = ? AND date >= date('now', '-7 days')
+    WHERE userId = ? AND date >= ?
     GROUP BY date
     ORDER BY date DESC
   `,
-    [userId],
+    [userId, new Date(Date.now()-7*86400000).toISOString().slice(0,10)],
     (err, stats) => {
       if (err) {
         return res.status(500).json({ error: 'Database error' });

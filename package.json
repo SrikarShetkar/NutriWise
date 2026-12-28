@@ -1,0 +1,1 @@
+{"name":"nutriwise","private":true,"type":"module","scripts":{"build":"npm --prefix frontend run build","test":"npm --prefix backend test"}}

@@ -66,13 +66,14 @@ export const addMealToPlain = (req, res) => {
   const { foodId, mealType, dayOfWeek, servingSize, unit } = req.body;
 
   db.run(
-    'INSERT INTO meal_plan_items (mealPlanId, foodId, mealType, dayOfWeek, servingSize, unit) VALUES (?, ?, ?, ?, ?, ?)',
-    [mealPlanId, foodId, mealType, dayOfWeek, servingSize, unit],
+    'INSERT INTO meal_plan_items (mealPlanId, foodId, mealType, dayOfWeek, servingSize, unit) SELECT id, ?, ?, ?, ?, ? FROM meal_plans WHERE id=? AND userId=?',
+    [foodId, mealType, dayOfWeek, servingSize, unit, mealPlanId, req.user.userId],
     function(err) {
       if (err) {
         return res.status(500).json({ error: 'Failed to add meal item' });
       }
 
+      if (!this.changes) return res.status(404).json({error:'Meal plan not found'});
       res.status(201).json({
         message: 'Meal added to plan successfully',
         itemId: this.lastID,
@@ -82,13 +83,14 @@ export const addMealToPlain = (req, res) => {
 };
 
 export const removeMealFromPlan = (req, res) => {
-  const { itemId } = req.params;
+  const { itemId, mealPlanId } = req.params;
 
-  db.run('DELETE FROM meal_plan_items WHERE id = ?', [itemId], function(err) {
+  db.run('DELETE FROM meal_plan_items WHERE id = ? AND mealPlanId = ? AND mealPlanId IN (SELECT id FROM meal_plans WHERE userId=?)', [itemId, mealPlanId, req.user.userId], function(err) {
     if (err) {
       return res.status(500).json({ error: 'Failed to remove meal item' });
     }
 
+    if (!this.changes) return res.status(404).json({error:'Meal item not found'});
     res.json({ message: 'Meal item removed successfully' });
   });
 };

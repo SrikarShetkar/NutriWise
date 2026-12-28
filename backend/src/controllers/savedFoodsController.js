@@ -5,7 +5,7 @@ export const saveFoodsToFavorites = (req, res) => {
   const { foodId } = req.body;
 
   db.run(
-    'INSERT OR REPLACE INTO saved_foods (userId, foodId, isFavorite) VALUES (?, ?, 1)',
+    'INSERT INTO saved_foods (userId, foodId, isFavorite) VALUES (?, ?, 1) ON CONFLICT(userId,foodId) DO UPDATE SET isFavorite=excluded.isFavorite',
     [userId, foodId],
     function(err) {
       if (err) {

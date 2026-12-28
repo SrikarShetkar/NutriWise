@@ -140,6 +140,7 @@ app.get('/api/health', (req, res) => {
     res.set('Cache-Control', 'no-store');
     res.status(error ? 503 : 200).json({
       status: error ? 'unavailable' : 'ready',
+      database: db.kind || 'sqlite',
       timestamp: new Date()
     });
   });
@@ -150,7 +151,7 @@ app.use(errorHandler);
 
 // Start server
 export default app;
-if (process.env.NODE_ENV !== 'test') app.listen(PORT, () => {
+if (process.env.NODE_ENV !== 'test' && !process.env.VERCEL) app.listen(PORT, () => {
   console.log(`NutriWise Backend running on http://localhost:${PORT}`);
   console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
 });

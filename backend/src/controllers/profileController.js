@@ -117,8 +117,8 @@ export const createOrUpdateProfile = (req, res) => {
         [userId, age, gender, height, weight, activityLevel, dietaryVal, allergiesVal, budgetPerWeek, healthGoalsVal, medicalVal, preferredCuisines || ''],
         function(err) {
           if (err) {
-            console.error('Profile create error:', err);
-            return res.status(500).json({ error: 'Failed to create profile: ' + err.message });
+            console.error('Profile create error:', err.code || 'database error');
+            return res.status(500).json({ error: 'Failed to create profile' });
           }
 
           res.status(201).json({
