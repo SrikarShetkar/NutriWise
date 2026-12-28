@@ -10,7 +10,7 @@ export function RootLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { isAuthenticated, isAdmin, logout } = useAuth();
-  const isLanding = location.pathname === '/';
+  const isLanding = ['/', '/landing'].includes(location.pathname);
   const isAdminLogin = location.pathname === '/admin/login';
 
   // Close sidebar on route change
@@ -50,7 +50,7 @@ export function RootLayout() {
         )}
 
         {/* Main Content */}
-        <div className="flex-1 flex flex-col min-h-screen">
+        <div className="flex-1 min-w-0 flex flex-col min-h-screen">
           {/* Navigation with Green Gradient Background */}
           <nav className={`${
             showSidebar ? '' : ''
@@ -85,7 +85,7 @@ export function RootLayout() {
                 </div>
 
                 {/* Desktop Navigation */}
-                <div className="hidden md:flex items-center space-x-1">
+                <div className="hidden lg:flex items-center space-x-1">
                   {showSidebar && (
                     <button
                       onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -156,7 +156,7 @@ export function RootLayout() {
                 </div>
 
                 {/* Mobile controls */}
-                <div className="md:hidden flex items-center space-x-2">
+                <div className="lg:hidden flex items-center space-x-2">
                   {/* Hamburger for sidebar when on authenticated pages */}
                   {showSidebar && (
                     <button
@@ -185,7 +185,7 @@ export function RootLayout() {
 
             {/* Mobile Navigation */}
             {mobileMenuOpen && !showSidebar && (
-              <div className={`md:hidden border-t ${
+              <div className={`lg:hidden border-t ${
                 isLanding || isAdminLogin
                   ? 'border-green-100 bg-white'
                   : 'border-green-300 bg-green-600'

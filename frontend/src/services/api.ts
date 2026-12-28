@@ -1,4 +1,4 @@
-const API_BASE_URL = 'http://localhost:5000/api';
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '');
 
 class ApiService {
   private baseURL: string;
@@ -45,6 +45,10 @@ class ApiService {
       }
       throw error;
     }
+  }
+
+  async studio<T = any>(endpoint: string, method = "GET", body?: unknown) {
+    return this.request<T>("/studio" + endpoint, { method, ...(body !== undefined ? {body: JSON.stringify(body)} : {}) });
   }
 
   // Auth endpoints

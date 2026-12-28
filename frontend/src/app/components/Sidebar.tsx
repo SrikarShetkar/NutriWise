@@ -27,6 +27,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
   const [expandedMenu, setExpandedMenu] = useState<string | null>(null);
 
   const menuItems = [
+    { name: 'Weekly Planner', href: '/dashboard', icon: Leaf },
+    { name: 'Recipe Finder', href: '/recipes', icon: BookOpen },
+    { name: 'Profile', href: '/profile', icon: Heart },
+    { name: 'Wellness Studio', href: '/wellness', icon: BookOpen },
     { name: 'Food Analyzer', href: '/analyzer', icon: Calculator },
     { name: 'Comparison', href: '/comparison', icon: Scale },
     { name: 'Food Swaps', href: '/swaps', icon: ArrowRightLeft },
@@ -48,7 +52,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
       {/* Overlay for mobile */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/50 md:hidden z-40"
+          className="fixed inset-0 bg-black/50 lg:hidden z-40"
           onClick={onClose}
         />
       )}
@@ -60,7 +64,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
         }`}
       >
         {/* Mobile Header */}
-        <div className="md:hidden flex items-center justify-between p-4 border-b border-green-200">
+        <div className="lg:hidden flex items-center justify-between p-4 border-b border-green-200">
           <span className="text-lg font-bold text-green-700">Menu</span>
           {onClose && (
             <button

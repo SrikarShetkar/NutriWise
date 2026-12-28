@@ -26,7 +26,7 @@ const seedDatabase = () => {
         }
 
         // Insert foods
-        foodsData.forEach((food) => {
+        foodsData.filter(food=>typeof food.name==='string').forEach((food) => {
           const stmt = db.prepare(
             `INSERT INTO foods (name, category, calories, protein, carbs, fats, fiber, vitamins, minerals, price, storageLife, prepTime, healthBenefits, source)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
@@ -46,7 +46,7 @@ const seedDatabase = () => {
             food.storageLife,
             food.prepTime,
             food.healthBenefits,
-            food.source || 'USDA'
+            food.source || 'Legacy, unverified'
           );
         });
 
