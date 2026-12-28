@@ -204,7 +204,7 @@ export function ComparisonPage() {
         </div>
 
         {/* Custom Food Input */}
-        <div className="bg-gradient-to-r from-purple-500 to-pink-600 rounded-2xl p-6 mb-8 shadow-xl">
+        <div className="bg-gradient-to-r from-green-700 to-emerald-700 rounded-2xl p-6 mb-8 shadow-xl">
           <h2 className="text-xl font-bold text-white mb-4 flex items-center">
             <Plus className="w-6 h-6 mr-2" />
             Compare Your Own Food
@@ -212,7 +212,7 @@ export function ComparisonPage() {
           <div className="flex gap-3">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-              <input
+              <input aria-label="Food to compare"
                 type="text"
                 value={customFoodInput}
                 onChange={(e) => setCustomFoodInput(e.target.value)}
@@ -223,7 +223,7 @@ export function ComparisonPage() {
             </div>
             <button
               onClick={handleCustomComparison}
-              className="px-6 py-3 bg-white text-purple-600 rounded-lg hover:bg-purple-50 transition-all font-semibold"
+              className="px-6 py-3 bg-white text-green-700 rounded-lg hover:bg-green-50 transition-all font-semibold"
             >
               Compare
             </button>

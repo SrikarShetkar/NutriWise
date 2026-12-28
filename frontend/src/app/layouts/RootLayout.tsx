@@ -159,7 +159,7 @@ export function RootLayout() {
                 <div className="lg:hidden flex items-center space-x-2">
                   {/* Hamburger for sidebar when on authenticated pages */}
                   {showSidebar && (
-                    <button
+                    <button aria-expanded={sidebarOpen} aria-label={sidebarOpen ? 'Close sidebar' : 'Open sidebar'}
                       onClick={() => setSidebarOpen(!sidebarOpen)}
                       className="p-2 rounded-lg text-white/80 hover:bg-white/10"
                     >
@@ -168,7 +168,7 @@ export function RootLayout() {
                   )}
                   {/* Hamburger for main menu when on landing/login */}
                   {!showSidebar && (
-                    <button
+                    <button aria-expanded={mobileMenuOpen} aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
                       onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                       className={`p-2 rounded-lg ${
                         isLanding || isAdminLogin

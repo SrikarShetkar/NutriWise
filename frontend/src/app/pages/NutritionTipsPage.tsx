@@ -294,7 +294,7 @@ export function NutritionTipsPage() {
                       {tip.affordableSources.map((source, i) => (
                         <span
                           key={i}
-                          className="px-3 py-1 bg-green-50 text-green-700 rounded-full text-xs"
+                          className="px-3 py-1 bg-green-50 text-green-700 rounded-full text-sm"
                         >
                           {source}
                         </span>

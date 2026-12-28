@@ -337,7 +337,7 @@ export function VitaminSourcesPage() {
         <div className="max-w-2xl mx-auto mb-12">
           <div className="relative">
             <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-            <Input
+            <Input aria-label="Search vitamins"
               type="text"
               placeholder="Search for vitamins (e.g., Vitamin D, B12, Folate, Biotin)..."
               value={searchQuery}
@@ -364,7 +364,7 @@ export function VitaminSourcesPage() {
                 <CardHeader>
                   <CardTitle className="flex items-center justify-between">
                     <span className="text-xl">{vitamin.name}</span>
-                    <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
+                    <Badge variant="outline" className="text-sm whitespace-normal bg-green-50 text-green-700 border-green-200">
                       {vitamin.category}
                     </Badge>
                   </CardTitle>
@@ -378,7 +378,7 @@ export function VitaminSourcesPage() {
                   </p>
                   <div className="flex flex-wrap gap-2 mb-4">
                     {vitamin.benefits.slice(0, 3).map((benefit, idx) => (
-                      <Badge key={idx} variant="secondary" className="text-xs">
+                      <Badge key={idx} variant="secondary" className="text-sm whitespace-normal">
                         {benefit}
                       </Badge>
                     ))}
@@ -408,7 +408,7 @@ export function VitaminSourcesPage() {
                       Also known as: {selectedVitamin.aliases.join(', ')}
                     </CardDescription>
                   </div>
-                  <Badge className="bg-green-600 text-white">
+                  <Badge className="text-sm bg-green-600 text-white">
                     {selectedVitamin.category}
                   </Badge>
                 </div>
@@ -461,7 +461,7 @@ export function VitaminSourcesPage() {
                             <div className="text-sm text-gray-500">{source.amount}</div>
                           </div>
                         </div>
-                        <Badge variant="outline" className={getCategoryColor(source.category)}>
+                        <Badge variant="outline" className={`text-sm ${getCategoryColor(source.category)}`}>
                           {source.category}
                         </Badge>
                       </div>
@@ -518,15 +518,15 @@ export function VitaminSourcesPage() {
                   Not stored in the body - need daily replenishment
                 </p>
                 <div className="space-y-2">
-                  <Badge variant="outline" className="mr-2">Vitamin C</Badge>
-                  <Badge variant="outline" className="mr-2">B1 (Thiamine)</Badge>
-                  <Badge variant="outline" className="mr-2">B2 (Riboflavin)</Badge>
-                  <Badge variant="outline" className="mr-2">B3 (Niacin)</Badge>
-                  <Badge variant="outline" className="mr-2">B5 (Pantothenic acid)</Badge>
-                  <Badge variant="outline" className="mr-2">B6 (Pyridoxine)</Badge>
-                  <Badge variant="outline" className="mr-2">B7 (Biotin)</Badge>
-                  <Badge variant="outline" className="mr-2">B9 (Folate)</Badge>
-                  <Badge variant="outline" className="mr-2">B12 (Cobalamin)</Badge>
+                  <Badge variant="outline" className="mr-2 text-sm">Vitamin C</Badge>
+                  <Badge variant="outline" className="mr-2 text-sm">B1 (Thiamine)</Badge>
+                  <Badge variant="outline" className="mr-2 text-sm">B2 (Riboflavin)</Badge>
+                  <Badge variant="outline" className="mr-2 text-sm">B3 (Niacin)</Badge>
+                  <Badge variant="outline" className="mr-2 text-sm">B5 (Pantothenic acid)</Badge>
+                  <Badge variant="outline" className="mr-2 text-sm">B6 (Pyridoxine)</Badge>
+                  <Badge variant="outline" className="mr-2 text-sm">B7 (Biotin)</Badge>
+                  <Badge variant="outline" className="mr-2 text-sm">B9 (Folate)</Badge>
+                  <Badge variant="outline" className="mr-2 text-sm">B12 (Cobalamin)</Badge>
                 </div>
               </div>
               <div className="bg-white rounded-xl p-6 border-2 border-orange-200">
@@ -535,10 +535,10 @@ export function VitaminSourcesPage() {
                   Stored in body fat and liver - can accumulate
                 </p>
                 <div className="space-y-2">
-                  <Badge variant="outline" className="mr-2">Vitamin A</Badge>
-                  <Badge variant="outline" className="mr-2">Vitamin D</Badge>
-                  <Badge variant="outline" className="mr-2">Vitamin E</Badge>
-                  <Badge variant="outline" className="mr-2">Vitamin K</Badge>
+                  <Badge variant="outline" className="mr-2 text-sm">Vitamin A</Badge>
+                  <Badge variant="outline" className="mr-2 text-sm">Vitamin D</Badge>
+                  <Badge variant="outline" className="mr-2 text-sm">Vitamin E</Badge>
+                  <Badge variant="outline" className="mr-2 text-sm">Vitamin K</Badge>
                 </div>
               </div>
             </div>

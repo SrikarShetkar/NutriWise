@@ -23,6 +23,8 @@ type Recipe = {
 
 export function RecipeFinderPage() {
   const [searchType, setSearchType] = useState<'ingredients' | 'budget'>('ingredients');
+  const batchSize = 9;
+  const [visibleCount, setVisibleCount] = useState(batchSize);
   const [searchQuery, setSearchQuery] = useState('');
   const [budgetFilter, setBudgetFilter] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -1311,6 +1313,10 @@ export function RecipeFinderPage() {
     return () => window.removeEventListener('storage', onStorage);
   }, [user]);
 
+  useEffect(() => {
+    setVisibleCount(batchSize);
+  }, [searchQuery, budgetFilter, selectedCategory]);
+
   const filteredRecipes = combinedRecipes.filter((recipe) => {
     const matchesCategory = selectedCategory === 'all' || recipe.category === selectedCategory;
     const matchesBudget = !budgetFilter || recipe.cost <= Number(budgetFilter);
@@ -1380,12 +1386,12 @@ export function RecipeFinderPage() {
         <div className="bg-white rounded-2xl p-6 shadow-lg mb-8">
           <div className="grid md:grid-cols-2 gap-4 mb-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="recipefinder-ingredient" className="block text-sm font-medium text-gray-700 mb-2">
                 Search by name or ingredient
               </label>
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-                <input
+                <input id="recipefinder-ingredient"
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
@@ -1396,12 +1402,12 @@ export function RecipeFinderPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="recipefinder-budget" className="block text-sm font-medium text-gray-700 mb-2">
                 Maximum Budget (₹)
               </label>
               <div className="relative">
                 <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-                <input
+                <input id="recipefinder-budget"
                   type="number"
                   value={budgetFilter}
                   onChange={(e) => setBudgetFilter(e.target.value)}
@@ -1473,32 +1479,32 @@ export function RecipeFinderPage() {
             <div className="fixed top-1/2 left-1/2 z-50 bg-white rounded-2xl shadow-2xl p-6 max-w-lg w-full max-h-[90vh] overflow-y-auto" style={{ transform: 'translate(-50%,-50%)' }}>
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-bold text-gray-900">Edit Recipe</h3>
-                <button onClick={() => setAdminEditRecipe(null)} className="p-1 rounded-lg hover:bg-gray-100"><X className="w-5 h-5" /></button>
+                <button aria-label="Close recipe editor" onClick={() => setAdminEditRecipe(null)} className="p-1 rounded-lg hover:bg-gray-100"><X className="w-5 h-5" /></button>
               </div>
               <div className="space-y-3">
                 {[['name','Recipe Name'],['category','Category'],['difficulty','Difficulty'],['cost','Cost (₹)'],['time','Time (min)'],['calories','Calories'],['protein','Protein (g)'],['image','Image URL'],['videoLink','YouTube Link'],['videoChannel','Channel Name']].map(([key, label]) => (
                   <div key={key}>
-                    <label className="text-xs font-semibold text-gray-500 mb-1 block">{label}</label>
-                    <input className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                    <label htmlFor={`edit-recipe-${key}`} className="text-xs font-semibold text-gray-500 mb-1 block">{label}</label>
+                    <input id={`edit-recipe-${key}`} className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
                       value={(adminEditRecipe as any)[key] ?? ''}
                       onChange={e => setAdminEditRecipe((p: any) => ({ ...p, [key]: e.target.value }))} />
                   </div>
                 ))}
                 <div>
-                  <label className="text-xs font-semibold text-gray-500 mb-1 block">Ingredients (one per line)</label>
-                  <textarea rows={4} className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 resize-none"
+                  <label htmlFor="recipefinder-ingredients" className="text-xs font-semibold text-gray-500 mb-1 block">Ingredients (one per line)</label>
+                  <textarea id="recipefinder-ingredients" rows={4} className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 resize-none"
                     value={adminEditRecipe.ingredientsText}
                     onChange={e => setAdminEditRecipe((p: any) => ({ ...p, ingredientsText: e.target.value }))} />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-gray-500 mb-1 block">Steps (one per line)</label>
-                  <textarea rows={5} className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 resize-none"
+                  <label htmlFor="recipefinder-steps" className="text-xs font-semibold text-gray-500 mb-1 block">Steps (one per line)</label>
+                  <textarea id="recipefinder-steps" rows={5} className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 resize-none"
                     value={adminEditRecipe.stepsText}
                     onChange={e => setAdminEditRecipe((p: any) => ({ ...p, stepsText: e.target.value }))} />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-gray-500 mb-1 block">Tips (one per line)</label>
-                  <textarea rows={3} className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 resize-none"
+                  <label htmlFor="recipefinder-tips" className="text-xs font-semibold text-gray-500 mb-1 block">Tips (one per line)</label>
+                  <textarea id="recipefinder-tips" rows={3} className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 resize-none"
                     value={adminEditRecipe.tipsText}
                     onChange={e => setAdminEditRecipe((p: any) => ({ ...p, tipsText: e.target.value }))} />
                 </div>
@@ -1517,7 +1523,7 @@ export function RecipeFinderPage() {
 
         {/* Recipe Cards */}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredRecipes.map((recipe) => (
+          {filteredRecipes.slice(0, visibleCount).map((recipe) => (
             <div
               key={recipe.id}
               className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-all cursor-pointer group relative"
@@ -1613,6 +1619,18 @@ export function RecipeFinderPage() {
           ))}
         </div>
 
+        <div className="mt-6 text-center">
+          <p role="status" className="text-sm text-gray-600">
+            Showing {Math.min(visibleCount, filteredRecipes.length)} of {filteredRecipes.length} recipes
+          </p>
+          {visibleCount < filteredRecipes.length && (
+            <button className="mt-3 rounded-xl bg-green-700 px-6 py-3 font-semibold text-white hover:bg-green-800"
+              onClick={() => setVisibleCount(count => count + batchSize)}>
+              Load more recipes
+            </button>
+          )}
+        </div>
+
         {/* Recipe Detail Modal */}
         {selectedRecipe && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
@@ -1624,6 +1642,7 @@ export function RecipeFinderPage() {
                   className="w-full h-64 object-cover rounded-t-2xl"
                 />
                 <button
+                  aria-label="Close recipe details"
                   onClick={() => setSelectedRecipe(null)}
                   className="absolute top-4 right-4 bg-white rounded-full p-2 hover:bg-gray-100"
                 >

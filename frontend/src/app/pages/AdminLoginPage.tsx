@@ -160,8 +160,8 @@ export function AdminLoginPage() {
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-gray-700">Email Address</label>
-                  <Input
+                  <label htmlFor="adminlogin-email" className="text-sm font-medium text-gray-700">Email Address</label>
+                  <Input id="adminlogin-email"
                     type="email"
                     name="email"
                     placeholder="admin@nutriwise.com"
@@ -173,9 +173,9 @@ export function AdminLoginPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-gray-700">Password</label>
+                  <label htmlFor="adminlogin-password" className="text-sm font-medium text-gray-700">Password</label>
                   <div className="relative">
-                    <Input
+                    <Input id="adminlogin-password"
                       type={showPassword ? 'text' : 'password'}
                       name="password"
                       placeholder="••••••••"
@@ -186,6 +186,7 @@ export function AdminLoginPage() {
                     />
                     <button
                       type="button"
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
                       onClick={() => setShowPassword(!showPassword)}
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
                     >

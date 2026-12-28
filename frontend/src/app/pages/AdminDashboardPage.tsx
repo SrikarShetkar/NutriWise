@@ -56,60 +56,60 @@ function RecipeFinderForm({ initial, onSave, onCancel }: { initial: any; onSave:
       <h3 className="text-lg font-bold text-gray-800 mb-4">{initial.id ? 'Edit Recipe Finder Recipe' : 'Add Recipe Finder Recipe'}</h3>
       <div className="grid md:grid-cols-2 gap-4">
         <div className="md:col-span-2">
-          <label className="text-xs font-semibold text-gray-500 mb-1 block">Recipe Name *</label>
-          <input className={inp} placeholder="e.g. Butter Chicken" value={form.name} onChange={e => set('name', e.target.value)} />
+          <label htmlFor="admindashboard-new-form-name" className="text-xs font-semibold text-gray-500 mb-1 block">Recipe Name *</label>
+          <input id="admindashboard-new-form-name" className={inp} placeholder="e.g. Butter Chicken" value={form.name} onChange={e => set('name', e.target.value)} />
         </div>
         <div>
-          <label className="text-xs font-semibold text-gray-500 mb-1 block">Category</label>
-          <select className={inp} value={form.category} onChange={e => set('category', e.target.value)}>
+          <label htmlFor="admindashboard-new-form-category" className="text-xs font-semibold text-gray-500 mb-1 block">Category</label>
+          <select id="admindashboard-new-form-category" className={inp} value={form.category} onChange={e => set('category', e.target.value)}>
             {CATEGORIES.map(c => <option key={c}>{c}</option>)}
           </select>
         </div>
         <div>
-          <label className="text-xs font-semibold text-gray-500 mb-1 block">Difficulty</label>
-          <select className={inp} value={form.difficulty} onChange={e => set('difficulty', e.target.value)}>
+          <label htmlFor="admindashboard-new-form-difficulty" className="text-xs font-semibold text-gray-500 mb-1 block">Difficulty</label>
+          <select id="admindashboard-new-form-difficulty" className={inp} value={form.difficulty} onChange={e => set('difficulty', e.target.value)}>
             {DIFFICULTIES.map(d => <option key={d}>{d}</option>)}
           </select>
         </div>
         <div>
-          <label className="text-xs font-semibold text-gray-500 mb-1 block">Cost (₹)</label>
-          <input className={inp} type="number" value={form.cost} onChange={e => set('cost', e.target.value)} />
+          <label htmlFor="admindashboard-new-form-cost" className="text-xs font-semibold text-gray-500 mb-1 block">Cost (₹)</label>
+          <input id="admindashboard-new-form-cost" className={inp} type="number" value={form.cost} onChange={e => set('cost', e.target.value)} />
         </div>
         <div>
-          <label className="text-xs font-semibold text-gray-500 mb-1 block">Time (minutes)</label>
-          <input className={inp} type="number" value={form.time} onChange={e => set('time', e.target.value)} />
+          <label htmlFor="admindashboard-new-form-time" className="text-xs font-semibold text-gray-500 mb-1 block">Time (minutes)</label>
+          <input id="admindashboard-new-form-time" className={inp} type="number" value={form.time} onChange={e => set('time', e.target.value)} />
         </div>
         <div>
-          <label className="text-xs font-semibold text-gray-500 mb-1 block">Calories</label>
-          <input className={inp} type="number" value={form.calories} onChange={e => set('calories', e.target.value)} />
+          <label htmlFor="admindashboard-new-form-calories" className="text-xs font-semibold text-gray-500 mb-1 block">Calories</label>
+          <input id="admindashboard-new-form-calories" className={inp} type="number" value={form.calories} onChange={e => set('calories', e.target.value)} />
         </div>
         <div>
-          <label className="text-xs font-semibold text-gray-500 mb-1 block">Protein (g)</label>
-          <input className={inp} type="number" value={form.protein} onChange={e => set('protein', e.target.value)} />
+          <label htmlFor="admindashboard-new-form-protein" className="text-xs font-semibold text-gray-500 mb-1 block">Protein (g)</label>
+          <input id="admindashboard-new-form-protein" className={inp} type="number" value={form.protein} onChange={e => set('protein', e.target.value)} />
         </div>
         <div className="md:col-span-2">
-          <label className="text-xs font-semibold text-gray-500 mb-1 block">Image URL</label>
-          <input className={inp} placeholder="https://images.unsplash.com/..." value={form.image} onChange={e => set('image', e.target.value)} />
+          <label htmlFor="admindashboard-new-form-image" className="text-xs font-semibold text-gray-500 mb-1 block">Image URL</label>
+          <input id="admindashboard-new-form-image" className={inp} placeholder="https://images.unsplash.com/..." value={form.image} onChange={e => set('image', e.target.value)} />
         </div>
         <div>
-          <label className="text-xs font-semibold text-gray-500 mb-1 block">YouTube Link</label>
-          <input className={inp} placeholder="https://www.youtube.com/watch?v=..." value={form.videoLink} onChange={e => set('videoLink', e.target.value)} />
+          <label htmlFor="admindashboard-new-form-videoLink" className="text-xs font-semibold text-gray-500 mb-1 block">YouTube Link</label>
+          <input id="admindashboard-new-form-videoLink" className={inp} placeholder="https://www.youtube.com/watch?v=..." value={form.videoLink} onChange={e => set('videoLink', e.target.value)} />
         </div>
         <div>
-          <label className="text-xs font-semibold text-gray-500 mb-1 block">Channel Name</label>
-          <input className={inp} placeholder="e.g. Hebbars Kitchen" value={form.videoChannel} onChange={e => set('videoChannel', e.target.value)} />
+          <label htmlFor="admindashboard-new-form-videoChannel" className="text-xs font-semibold text-gray-500 mb-1 block">Channel Name</label>
+          <input id="admindashboard-new-form-videoChannel" className={inp} placeholder="e.g. Hebbars Kitchen" value={form.videoChannel} onChange={e => set('videoChannel', e.target.value)} />
         </div>
         <div className="md:col-span-2">
-          <label className="text-xs font-semibold text-gray-500 mb-1 block">Ingredients (one per line)</label>
-          <textarea className={inp + ' h-24 resize-none'} placeholder="Chicken&#10;Onion&#10;Tomato" value={form.ingredients} onChange={e => set('ingredients', e.target.value)} />
+          <label htmlFor="admindashboard-new-form-ingredients" className="text-xs font-semibold text-gray-500 mb-1 block">Ingredients (one per line)</label>
+          <textarea id="admindashboard-new-form-ingredients" className={inp + ' h-24 resize-none'} placeholder="Chicken&#10;Onion&#10;Tomato" value={form.ingredients} onChange={e => set('ingredients', e.target.value)} />
         </div>
         <div className="md:col-span-2">
-          <label className="text-xs font-semibold text-gray-500 mb-1 block">Steps (one per line)</label>
-          <textarea className={inp + ' h-32 resize-none'} placeholder="Step 1&#10;Step 2" value={form.steps} onChange={e => set('steps', e.target.value)} />
+          <label htmlFor="admindashboard-new-form-steps" className="text-xs font-semibold text-gray-500 mb-1 block">Steps (one per line)</label>
+          <textarea id="admindashboard-new-form-steps" className={inp + ' h-32 resize-none'} placeholder="Step 1&#10;Step 2" value={form.steps} onChange={e => set('steps', e.target.value)} />
         </div>
         <div className="md:col-span-2">
-          <label className="text-xs font-semibold text-gray-500 mb-1 block">Tips (one per line, optional)</label>
-          <textarea className={inp + ' h-20 resize-none'} placeholder="Tip 1&#10;Tip 2" value={form.tips} onChange={e => set('tips', e.target.value)} />
+          <label htmlFor="admindashboard-new-form-tips" className="text-xs font-semibold text-gray-500 mb-1 block">Tips (one per line, optional)</label>
+          <textarea id="admindashboard-new-form-tips" className={inp + ' h-20 resize-none'} placeholder="Tip 1&#10;Tip 2" value={form.tips} onChange={e => set('tips', e.target.value)} />
         </div>
       </div>
       <div className="flex gap-3 mt-5">
@@ -209,60 +209,60 @@ function RecipeForm({ initial, onSave, onCancel }: { initial: any; onSave: (d: a
       <h3 className="text-lg font-bold text-gray-800 mb-4">{initial.id ? 'Edit Recipe' : 'Add New Recipe'}</h3>
       <div className="grid md:grid-cols-2 gap-4">
         <div className="md:col-span-2">
-          <label className="text-xs font-semibold text-gray-500 mb-1 block">Recipe Name *</label>
-          <input className={inp} placeholder="e.g. Butter Chicken" value={form.name} onChange={e => set('name', e.target.value)} />
+          <label htmlFor="admindashboard-edit-form-name" className="text-xs font-semibold text-gray-500 mb-1 block">Recipe Name *</label>
+          <input id="admindashboard-edit-form-name" className={inp} placeholder="e.g. Butter Chicken" value={form.name} onChange={e => set('name', e.target.value)} />
         </div>
         <div>
-          <label className="text-xs font-semibold text-gray-500 mb-1 block">Category</label>
-          <select className={inp} value={form.category} onChange={e => set('category', e.target.value)}>
+          <label htmlFor="admindashboard-edit-form-category" className="text-xs font-semibold text-gray-500 mb-1 block">Category</label>
+          <select id="admindashboard-edit-form-category" className={inp} value={form.category} onChange={e => set('category', e.target.value)}>
             {CATEGORIES.map(c => <option key={c}>{c}</option>)}
           </select>
         </div>
         <div>
-          <label className="text-xs font-semibold text-gray-500 mb-1 block">Difficulty</label>
-          <select className={inp} value={form.difficulty} onChange={e => set('difficulty', e.target.value)}>
+          <label htmlFor="admindashboard-edit-form-difficulty" className="text-xs font-semibold text-gray-500 mb-1 block">Difficulty</label>
+          <select id="admindashboard-edit-form-difficulty" className={inp} value={form.difficulty} onChange={e => set('difficulty', e.target.value)}>
             {DIFFICULTIES.map(d => <option key={d}>{d}</option>)}
           </select>
         </div>
         <div>
-          <label className="text-xs font-semibold text-gray-500 mb-1 block">Cost (₹)</label>
-          <input className={inp} type="number" value={form.cost} onChange={e => set('cost', e.target.value)} />
+          <label htmlFor="admindashboard-edit-form-cost" className="text-xs font-semibold text-gray-500 mb-1 block">Cost (₹)</label>
+          <input id="admindashboard-edit-form-cost" className={inp} type="number" value={form.cost} onChange={e => set('cost', e.target.value)} />
         </div>
         <div>
-          <label className="text-xs font-semibold text-gray-500 mb-1 block">Time (minutes)</label>
-          <input className={inp} type="number" value={form.time} onChange={e => set('time', e.target.value)} />
+          <label htmlFor="admindashboard-edit-form-time" className="text-xs font-semibold text-gray-500 mb-1 block">Time (minutes)</label>
+          <input id="admindashboard-edit-form-time" className={inp} type="number" value={form.time} onChange={e => set('time', e.target.value)} />
         </div>
         <div>
-          <label className="text-xs font-semibold text-gray-500 mb-1 block">Calories</label>
-          <input className={inp} type="number" value={form.calories} onChange={e => set('calories', e.target.value)} />
+          <label htmlFor="admindashboard-edit-form-calories" className="text-xs font-semibold text-gray-500 mb-1 block">Calories</label>
+          <input id="admindashboard-edit-form-calories" className={inp} type="number" value={form.calories} onChange={e => set('calories', e.target.value)} />
         </div>
         <div>
-          <label className="text-xs font-semibold text-gray-500 mb-1 block">Protein (g)</label>
-          <input className={inp} type="number" value={form.protein} onChange={e => set('protein', e.target.value)} />
+          <label htmlFor="admindashboard-edit-form-protein" className="text-xs font-semibold text-gray-500 mb-1 block">Protein (g)</label>
+          <input id="admindashboard-edit-form-protein" className={inp} type="number" value={form.protein} onChange={e => set('protein', e.target.value)} />
         </div>
         <div className="md:col-span-2">
-          <label className="text-xs font-semibold text-gray-500 mb-1 block">Image URL</label>
-          <input className={inp} placeholder="https://images.unsplash.com/..." value={form.image} onChange={e => set('image', e.target.value)} />
+          <label htmlFor="admindashboard-edit-form-image" className="text-xs font-semibold text-gray-500 mb-1 block">Image URL</label>
+          <input id="admindashboard-edit-form-image" className={inp} placeholder="https://images.unsplash.com/..." value={form.image} onChange={e => set('image', e.target.value)} />
         </div>
         <div>
-          <label className="text-xs font-semibold text-gray-500 mb-1 block">YouTube Link</label>
-          <input className={inp} placeholder="https://www.youtube.com/watch?v=..." value={form.videoLink} onChange={e => set('videoLink', e.target.value)} />
+          <label htmlFor="admindashboard-edit-form-videoLink" className="text-xs font-semibold text-gray-500 mb-1 block">YouTube Link</label>
+          <input id="admindashboard-edit-form-videoLink" className={inp} placeholder="https://www.youtube.com/watch?v=..." value={form.videoLink} onChange={e => set('videoLink', e.target.value)} />
         </div>
         <div>
-          <label className="text-xs font-semibold text-gray-500 mb-1 block">Channel Name</label>
-          <input className={inp} placeholder="e.g. Hebbars Kitchen" value={form.videoChannel} onChange={e => set('videoChannel', e.target.value)} />
+          <label htmlFor="admindashboard-edit-form-videoChannel" className="text-xs font-semibold text-gray-500 mb-1 block">Channel Name</label>
+          <input id="admindashboard-edit-form-videoChannel" className={inp} placeholder="e.g. Hebbars Kitchen" value={form.videoChannel} onChange={e => set('videoChannel', e.target.value)} />
         </div>
         <div className="md:col-span-2">
-          <label className="text-xs font-semibold text-gray-500 mb-1 block">Ingredients (one per line)</label>
-          <textarea className={inp + ' h-24 resize-none'} placeholder="Chicken&#10;Onion&#10;Tomato" value={form.ingredients} onChange={e => set('ingredients', e.target.value)} />
+          <label htmlFor="admindashboard-edit-form-ingredients" className="text-xs font-semibold text-gray-500 mb-1 block">Ingredients (one per line)</label>
+          <textarea id="admindashboard-edit-form-ingredients" className={inp + ' h-24 resize-none'} placeholder="Chicken&#10;Onion&#10;Tomato" value={form.ingredients} onChange={e => set('ingredients', e.target.value)} />
         </div>
         <div className="md:col-span-2">
-          <label className="text-xs font-semibold text-gray-500 mb-1 block">Steps (one per line)</label>
-          <textarea className={inp + ' h-32 resize-none'} placeholder="Step 1&#10;Step 2&#10;Step 3" value={form.steps} onChange={e => set('steps', e.target.value)} />
+          <label htmlFor="admindashboard-edit-form-steps" className="text-xs font-semibold text-gray-500 mb-1 block">Steps (one per line)</label>
+          <textarea id="admindashboard-edit-form-steps" className={inp + ' h-32 resize-none'} placeholder="Step 1&#10;Step 2&#10;Step 3" value={form.steps} onChange={e => set('steps', e.target.value)} />
         </div>
         <div className="md:col-span-2">
-          <label className="text-xs font-semibold text-gray-500 mb-1 block">Pro Tips (one per line, optional)</label>
-          <textarea className={inp + ' h-20 resize-none'} placeholder="Tip 1&#10;Tip 2" value={form.tips} onChange={e => set('tips', e.target.value)} />
+          <label htmlFor="admindashboard-edit-form-tips" className="text-xs font-semibold text-gray-500 mb-1 block">Pro Tips (one per line, optional)</label>
+          <textarea id="admindashboard-edit-form-tips" className={inp + ' h-20 resize-none'} placeholder="Tip 1&#10;Tip 2" value={form.tips} onChange={e => set('tips', e.target.value)} />
         </div>
       </div>
       <div className="flex gap-3 mt-5">
@@ -653,7 +653,7 @@ export function AdminDashboardPage() {
                 {/* Search */}
                 <div className="flex-1 relative">
                   <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                  <input
+                  <input aria-label="Search recipes"
                     type="text"
                     placeholder="Search recipes by name..."
                     value={searchQuery}
@@ -663,7 +663,7 @@ export function AdminDashboardPage() {
                 </div>
 
                 {/* Filter */}
-                <select
+                <select aria-label="Filter by category"
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
                   className="px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-400 transition-all font-medium text-sm bg-white"
@@ -762,11 +762,11 @@ export function AdminDashboardPage() {
               <div className="flex flex-col md:flex-row gap-3 mb-6">
                 <div className="flex-1 relative">
                   <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                  <input type="text" placeholder="Search recipes by name..."
+                  <input aria-label="Search recipe finder" type="text" placeholder="Search recipes by name..."
                     value={finderSearch} onChange={e => setFinderSearch(e.target.value)}
                     className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 transition-all" />
                 </div>
-                <select value={finderCategory} onChange={e => setFinderCategory(e.target.value)}
+                <select aria-label="Recipe finder category" value={finderCategory} onChange={e => setFinderCategory(e.target.value)}
                   className="px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 transition-all font-medium text-sm bg-white">
                   <option value="all">All Categories</option>
                   {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
@@ -869,7 +869,7 @@ export function AdminDashboardPage() {
                         className="p-2 rounded-lg border border-gray-200 text-gray-500 hover:border-purple-400 hover:text-purple-600 hover:bg-purple-50 transition-all">
                         <Shield className="w-3.5 h-3.5" />
                       </button>
-                      <button onClick={() => handleDeleteUser(u.id)} disabled={u.role === 'admin'}
+                      <button aria-label={`Delete user ${u.username}`} onClick={() => handleDeleteUser(u.id)} disabled={u.role === 'admin'}
                         className="p-2 rounded-lg border border-gray-200 text-gray-500 hover:border-red-400 hover:text-red-500 hover:bg-red-50 transition-all disabled:opacity-30 disabled:cursor-not-allowed">
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -920,26 +920,26 @@ export function AdminDashboardPage() {
                 <div className="mb-6 bg-white rounded-2xl shadow-xl p-6 border border-orange-100">
                   <h3 className="text-lg font-bold text-gray-800 mb-4">{editingSeasonalFood?.id ? 'Edit Seasonal Food' : 'Add Seasonal Food'}</h3>
                   <div className="grid md:grid-cols-2 gap-4">
-                    <div className="md:col-span-2"><label className="text-xs font-semibold text-gray-500 mb-1 block">Food Name *</label>
-                      <input className={inp} value={cur.name || ''} onChange={e => setNew('name', e.target.value)} placeholder="e.g. Watermelon" /></div>
-                    <div><label className="text-xs font-semibold text-gray-500 mb-1 block">Emoji</label>
-                      <input className={inp} value={cur.emoji || ''} onChange={e => setNew('emoji', e.target.value)} placeholder="🍉" /></div>
-                    <div><label className="text-xs font-semibold text-gray-500 mb-1 block">Season</label>
-                      <select className={inp} value={cur.season || 'summer'} onChange={e => setNew('season', e.target.value)}>
+                    <div className="md:col-span-2"><label htmlFor="admindashboard-edit-cur-name" className="text-xs font-semibold text-gray-500 mb-1 block">Food Name *</label>
+                      <input id="admindashboard-edit-cur-name" className={inp} value={cur.name || ''} onChange={e => setNew('name', e.target.value)} placeholder="e.g. Watermelon" /></div>
+                    <div><label htmlFor="admindashboard-edit-cur-emoji" className="text-xs font-semibold text-gray-500 mb-1 block">Emoji</label>
+                      <input id="admindashboard-edit-cur-emoji" className={inp} value={cur.emoji || ''} onChange={e => setNew('emoji', e.target.value)} placeholder="🍉" /></div>
+                    <div><label htmlFor="admindashboard-edit-cur-season" className="text-xs font-semibold text-gray-500 mb-1 block">Season</label>
+                      <select id="admindashboard-edit-cur-season" className={inp} value={cur.season || 'summer'} onChange={e => setNew('season', e.target.value)}>
                         {(['summer','monsoon','winter'] as Season[]).map(s => <option key={s} value={s} className="capitalize">{s}</option>)}
                       </select></div>
-                    <div><label className="text-xs font-semibold text-gray-500 mb-1 block">Cost (e.g. ₹20-30/kg)</label>
-                      <input className={inp} value={cur.cost || ''} onChange={e => setNew('cost', e.target.value)} placeholder="₹20-30/kg" /></div>
-                    <div><label className="text-xs font-semibold text-gray-500 mb-1 block">Saving %</label>
-                      <input className={inp} type="number" value={cur.savingPercent || 0} onChange={e => setNew('savingPercent', e.target.value)} /></div>
-                    <div><label className="text-xs font-semibold text-gray-500 mb-1 block">Calories</label>
-                      <input className={inp} type="number" value={cur.calories || 0} onChange={e => setNew('calories', e.target.value)} /></div>
-                    <div><label className="text-xs font-semibold text-gray-500 mb-1 block">Protein (g)</label>
-                      <input className={inp} type="number" value={cur.protein || 0} onChange={e => setNew('protein', e.target.value)} /></div>
-                    <div className="md:col-span-2"><label className="text-xs font-semibold text-gray-500 mb-1 block">Image URL</label>
-                      <input className={inp} value={cur.image || ''} onChange={e => setNew('image', e.target.value)} placeholder="https://images.unsplash.com/..." /></div>
-                    <div className="md:col-span-2"><label className="text-xs font-semibold text-gray-500 mb-1 block">Benefits (one per line)</label>
-                      <textarea className={inp + ' h-24 resize-none'} value={Array.isArray(cur.benefits) ? cur.benefits.join('\n') : (cur.benefits || '')} onChange={e => setNew('benefits', e.target.value)} placeholder="92% water content&#10;Keeps you hydrated" /></div>
+                    <div><label htmlFor="admindashboard-edit-cur-cost" className="text-xs font-semibold text-gray-500 mb-1 block">Cost (e.g. ₹20-30/kg)</label>
+                      <input id="admindashboard-edit-cur-cost" className={inp} value={cur.cost || ''} onChange={e => setNew('cost', e.target.value)} placeholder="₹20-30/kg" /></div>
+                    <div><label htmlFor="admindashboard-edit-cur-savingPercent" className="text-xs font-semibold text-gray-500 mb-1 block">Saving %</label>
+                      <input id="admindashboard-edit-cur-savingPercent" className={inp} type="number" value={cur.savingPercent || 0} onChange={e => setNew('savingPercent', e.target.value)} /></div>
+                    <div><label htmlFor="admindashboard-edit-cur-calories" className="text-xs font-semibold text-gray-500 mb-1 block">Calories</label>
+                      <input id="admindashboard-edit-cur-calories" className={inp} type="number" value={cur.calories || 0} onChange={e => setNew('calories', e.target.value)} /></div>
+                    <div><label htmlFor="admindashboard-edit-cur-protein" className="text-xs font-semibold text-gray-500 mb-1 block">Protein (g)</label>
+                      <input id="admindashboard-edit-cur-protein" className={inp} type="number" value={cur.protein || 0} onChange={e => setNew('protein', e.target.value)} /></div>
+                    <div className="md:col-span-2"><label htmlFor="admindashboard-edit-cur-image" className="text-xs font-semibold text-gray-500 mb-1 block">Image URL</label>
+                      <input id="admindashboard-edit-cur-image" className={inp} value={cur.image || ''} onChange={e => setNew('image', e.target.value)} placeholder="https://images.unsplash.com/..." /></div>
+                    <div className="md:col-span-2"><label htmlFor="admindashboard-edit-cur-benefits" className="text-xs font-semibold text-gray-500 mb-1 block">Benefits (one per line)</label>
+                      <textarea id="admindashboard-edit-cur-benefits" className={inp + ' h-24 resize-none'} value={Array.isArray(cur.benefits) ? cur.benefits.join('\n') : (cur.benefits || '')} onChange={e => setNew('benefits', e.target.value)} placeholder="92% water content&#10;Keeps you hydrated" /></div>
                   </div>
                   <div className="flex gap-3 mt-5">
                     <button onClick={() => handleSeasonalSave(cur)} className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-orange-500 to-amber-500 text-white rounded-xl font-semibold text-sm hover:shadow-lg">

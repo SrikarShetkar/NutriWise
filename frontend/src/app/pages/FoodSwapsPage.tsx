@@ -285,19 +285,19 @@ export function FoodSwapsPage() {
         </div>
 
         {/* Search Card */}
-        <div className="bg-gradient-to-br from-purple-500 to-pink-600 rounded-3xl shadow-2xl p-8 text-white mb-8">
+        <div className="bg-gradient-to-br from-green-700 to-emerald-700 rounded-3xl shadow-2xl p-8 text-white mb-8">
           <h2 className="text-2xl font-bold mb-6 flex items-center">
             <Sparkles className="w-7 h-7 mr-2" />
             Find Your Healthy Swap
           </h2>
           <div className="grid md:grid-cols-3 gap-4">
             <div className="md:col-span-1">
-              <label className="block text-sm font-medium mb-2 text-purple-100">
+              <label htmlFor="foodswaps-food" className="block text-sm font-medium mb-2 text-green-100">
                 Junk Food Item
               </label>
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-                <input
+                <input id="foodswaps-food"
                   type="text"
                   value={junkFood}
                   onChange={(e) => setJunkFood(e.target.value)}
@@ -308,10 +308,10 @@ export function FoodSwapsPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2 text-purple-100">
+              <label htmlFor="foodswaps-budget" className="block text-sm font-medium mb-2 text-green-100">
                 Max Budget (Optional)
               </label>
-              <input
+              <input id="foodswaps-budget"
                 type="number"
                 value={budget}
                 onChange={(e) => setBudget(e.target.value)}
@@ -323,7 +323,7 @@ export function FoodSwapsPage() {
             <div className="flex items-end">
               <button
                 onClick={findSwaps}
-                className="w-full py-3 bg-white text-purple-600 rounded-lg hover:bg-purple-50 transition-all font-semibold flex items-center justify-center space-x-2"
+                className="w-full py-3 bg-white text-green-700 rounded-lg hover:bg-green-50 transition-all font-semibold flex items-center justify-center space-x-2"
               >
                 <Sparkles className="w-5 h-5" />
                 <span>Find Swaps</span>
@@ -332,8 +332,8 @@ export function FoodSwapsPage() {
           </div>
 
           {/* Quick Options */}
-          <div className="mt-6 pt-6 border-t border-purple-400">
-            <p className="text-sm text-purple-100 mb-3">Popular searches:</p>
+          <div className="mt-6 pt-6 border-t border-green-400">
+            <p className="text-sm text-green-100 mb-3">Popular searches:</p>
             <div className="flex flex-wrap gap-2">
               {popularJunkFoods.map((food) => (
                 <button
@@ -353,7 +353,7 @@ export function FoodSwapsPage() {
           <>
             <div className="mb-6">
               <h2 className="text-2xl font-bold">
-                Healthy Alternatives for <span className="text-purple-600 capitalize">{swapResults.input}</span>
+                Healthy Alternatives for <span className="text-green-700 capitalize">{swapResults.input}</span>
               </h2>
               <p className="text-gray-600">{swapResults.swaps.length} healthy swaps found</p>
             </div>

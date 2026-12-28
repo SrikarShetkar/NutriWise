@@ -155,7 +155,7 @@ export function ProfilePage() {
     );
   };
 
-  const NumField = ({ field, label, unit, placeholder, min, max }: { field: string; label: string; unit: string; placeholder: string; min?: number; max?: number }) => {
+  const renderNumField = ({ field, label, unit, placeholder }: { field: string; label: string; unit: string; placeholder: string }) => {
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       const val = e.target.value;
       // Allow empty string or any numeric string during typing
@@ -165,9 +165,9 @@ export function ProfilePage() {
     };
     return (
       <div>
-        <label className="text-sm font-semibold text-gray-600 mb-1.5 block">{label}</label>
+        <label htmlFor={field} className="text-sm font-semibold text-gray-600 mb-1.5 block">{label} ({unit})</label>
         <div className="relative">
-          <input 
+          <input id={field}
             type="text" 
             inputMode="numeric"
             value={(formData as any)[field]} 
@@ -205,16 +205,16 @@ export function ProfilePage() {
           </div>
         </div>
         {/* Age, Height, Weight */}
-        <div className="grid grid-cols-3 gap-3">
-          <NumField field="age" label="Age *" unit="yrs" placeholder="25" min={10} max={100} />
-          <NumField field="height" label="Height *" unit="cm" placeholder="170" min={50} max={250} />
-          <NumField field="weight" label="Weight *" unit="kg" placeholder="70" min={20} max={300} />
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {renderNumField({ field: 'age', label: 'Age *', unit: 'yrs', placeholder: '25' })}
+          {renderNumField({ field: 'height', label: 'Height *', unit: 'cm', placeholder: '170' })}
+          {renderNumField({ field: 'weight', label: 'Weight *', unit: 'kg', placeholder: '70' })}
         </div>
         {/* Target weight */}
         <div>
-          <label className="text-sm font-semibold text-gray-600 mb-1.5 block flex items-center gap-2"><Target className="w-4 h-4 text-gray-400" /> Target Weight (optional)</label>
+          <label htmlFor="target-weight" className="text-sm font-semibold text-gray-600 mb-1.5 block flex items-center gap-2"><Target className="w-4 h-4 text-gray-400" /> Target Weight (optional)</label>
           <div className="relative">
-            <input type="number" value={formData.targetWeight} onChange={e => set('targetWeight', e.target.value)} placeholder="e.g. 65"
+            <input id="target-weight" type="number" value={formData.targetWeight} onChange={e => set('targetWeight', e.target.value)} placeholder="e.g. 65"
               className="w-full py-3 px-4 pr-14 rounded-xl border-2 border-gray-200 focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-100 transition-all text-gray-700 font-medium text-center" />
             <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm">kg</span>
           </div>
@@ -293,9 +293,9 @@ export function ProfilePage() {
 
     if (id === 'budget') return (
       <div>
-        <p className="text-sm text-gray-500 mb-4">Your weekly grocery/food budget in ₹</p>
+        <label htmlFor="budget" className="block text-sm text-gray-500 mb-4">Your weekly grocery/food budget in ₹</label>
         <div className="relative mb-4">
-          <input type="number" value={formData.budget} onChange={e => set('budget', e.target.value)}
+          <input id="budget" type="number" value={formData.budget} onChange={e => set('budget', e.target.value)}
             placeholder="e.g. 700"
             className="w-full text-center text-4xl font-bold py-6 px-6 rounded-2xl border-2 border-gray-200 focus:border-green-500 focus:outline-none focus:ring-4 focus:ring-green-100 transition-all bg-white text-gray-800 placeholder-gray-300"
             autoFocus />

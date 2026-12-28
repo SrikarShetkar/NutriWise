@@ -2,7 +2,12 @@ import { useState, useEffect } from 'react';
 import { Sun, Cloud, CloudRain, Snowflake, TrendingDown, Heart, Zap, Shield, User } from 'lucide-react';
 
 export function SeasonalFoodsPage() {
-  const [selectedSeason, setSelectedSeason] = useState('summer');
+  const [selectedSeason, setSelectedSeason] = useState(() => {
+    const month = new Date().getMonth() + 1;
+    if (month >= 3 && month <= 6) return 'summer';
+    if (month >= 7 && month <= 9) return 'monsoon';
+    return 'winter';
+  });
   const [userName, setUserName] = useState('');
   const [customFoods, setCustomFoods] = useState<any[]>([]);
 

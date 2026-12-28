@@ -60,14 +60,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
       {/* Sidebar */}
       <aside
         className={`fixed top-0 left-0 h-screen w-64 bg-white border-r border-green-200 transform transition-transform duration-300 ease-in-out z-50 pt-16 flex flex-col shadow-xl ${
-          isOpen ? 'translate-x-0' : '-translate-x-full'
+          isOpen ? 'translate-x-0' : '-translate-x-full invisible'
         }`}
       >
         {/* Mobile Header */}
         <div className="lg:hidden flex items-center justify-between p-4 border-b border-green-200">
           <span className="text-lg font-bold text-green-700">Menu</span>
           {onClose && (
-            <button
+            <button aria-label="Close sidebar"
               onClick={onClose}
               className="p-1 hover:bg-gray-100 rounded-lg"
             >
@@ -112,7 +112,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
           </button>
           {user && (
             <div className="mt-4 p-3 bg-gray-50 rounded-lg text-center">
-              <p className="text-xs text-gray-600">Logged in as</p>
+              <p className="text-sm text-gray-600">Logged in as</p>
               <p className="text-sm font-semibold text-gray-700 truncate">
                 {user.email}
               </p>

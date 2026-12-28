@@ -66,33 +66,35 @@ export function FoodAnalyzerPage() {
     'maggi': { calories: 205, protein: 4.6, carbs: 27, fats: 8.8, sugar: 1.2, fiber: 1.8, unit: 'packet', perUnit: 70 },
   };
 
-  const analyzFood = () => {
-    const foodName = foodInput.toLowerCase().trim();
-    const foodData = foodDatabase[foodName];
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const resetFeedback = () => {
+    setErrors({});
+    setResult(null);
+  };
 
+  const analyzeFood = () => {
+    const input = foodInput.trim().toLowerCase();
+    const foodName = input === 'eggs' ? 'egg' : input;
+    const foodData = Object.hasOwn(foodDatabase, foodName) ? foodDatabase[foodName] : null;
+    const actualQuantity = Number(quantity);
+    const issues: Record<string, string> = {};
+    const portions: Record<string, number> = { g: 1, kg: 1000 };
     if (!foodData) {
-      alert('Food not found in database. Try: egg, rice, dal, banana, etc.');
-      return;
+      issues.food = 'Enter a listed food such as egg, rice, dal or banana.';
+    } else {
+      if (foodData.unit) portions[foodData.unit] = foodData.perUnit;
+      if (foodName === 'rice') portions.plate = 200;
+      if (foodName === 'milk') Object.assign(portions, { ml: 1, cup: 240 });
+      if (!portions[unit]) issues.unit = `For ${foodName}, choose ${Object.keys(portions).join(', ')}.`;
     }
-
-    let actualQuantity = Number(quantity);
-    let multiplier = 1;
-
-    // Handle different units
-    if (foodData.unit && unit === foodData.unit) {
-      // Using piece/slice/packet
-      multiplier = (foodData.perUnit / 100) * actualQuantity;
-    } else if (unit === 'g') {
-      multiplier = actualQuantity / 100;
-    } else if (unit === 'kg') {
-      multiplier = (actualQuantity * 1000) / 100;
-    } else if (unit === 'ml') {
-      multiplier = actualQuantity / 100;
-    } else if (unit === 'cup') {
-      multiplier = (actualQuantity * 240) / 100; // 1 cup ≈ 240ml/g
-    } else if (unit === 'plate') {
-      multiplier = (actualQuantity * 200) / 100; // 1 plate ≈ 200g
+    const multiplier = actualQuantity * portions[unit] / 100;
+    if (!Number.isFinite(actualQuantity) || actualQuantity <= 0) {
+      issues.quantity = 'Enter a quantity greater than zero.';
+    } else if (portions[unit] && (!Number.isFinite(multiplier * 10000) || multiplier === 0)) {
+      issues.quantity = 'Enter a quantity within the supported range.';
     }
+    setErrors(issues);
+    if (!foodData || Object.keys(issues).length) return;
 
     const nutritionResult: NutritionData = {
       food: foodInput,
@@ -111,23 +113,19 @@ export function FoodAnalyzerPage() {
   };
 
   const quickFoods = [
-    '2 eggs',
-    '1 plate rice',
-    '1 roti',
-    '1 banana',
-    '100g dal',
-    '1 cup milk',
+    { label: '2 eggs', food: 'egg', quantity: '2', unit: 'piece' },
+    { label: '1 plate rice', food: 'rice', quantity: '1', unit: 'plate' },
+    { label: '1 roti', food: 'roti', quantity: '1', unit: 'piece' },
+    { label: '1 banana', food: 'banana', quantity: '1', unit: 'piece' },
+    { label: '100g dal', food: 'dal', quantity: '100', unit: 'g' },
+    { label: '1 cup milk', food: 'milk', quantity: '1', unit: 'cup' },
   ];
 
-  const parseQuickFood = (quick: string) => {
-    const parts = quick.split(' ');
-    const qty = parts[0];
-    const food = parts.slice(1).join(' ');
-    const unitMatch = quick.match(/(plate|cup|piece|g|kg)/);
-
-    setFoodInput(food);
-    setQuantity(qty);
-    setUnit(unitMatch ? unitMatch[0] : 'piece');
+  const selectQuickFood = (quick: typeof quickFoods[number]) => {
+    resetFeedback();
+    setFoodInput(quick.food);
+    setQuantity(quick.quantity);
+    setUnit(quick.unit);
   };
 
   return (
@@ -145,56 +143,66 @@ export function FoodAnalyzerPage() {
         <div className="bg-white rounded-2xl shadow-xl p-8 mb-8 border border-gray-100">
           <div className="grid md:grid-cols-3 gap-4 mb-4">
             <div className="md:col-span-1">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="foodanalyzer-food" className="block text-sm font-medium text-gray-700 mb-2">
                 Food Item
               </label>
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-                <input
+                <input id="foodanalyzer-food"
                   type="text"
-                  value={foodInput}
-                  onChange={(e) => setFoodInput(e.target.value)}
+                  aria-invalid={!!errors.food}
+                aria-describedby={errors.food ? 'error-food' : undefined}
+                value={foodInput}
+                  onChange={(e) => { resetFeedback(); setFoodInput(e.target.value); }}
                   placeholder="e.g., egg, rice, banana"
                   className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                 />
               </div>
+              {errors.food && <p role="alert" id="error-food" className="mt-1 text-sm text-red-700">{errors.food}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="foodanalyzer-quantity" className="block text-sm font-medium text-gray-700 mb-2">
                 Quantity
               </label>
-              <input
+              <input id="foodanalyzer-quantity"
                 type="number"
+                aria-invalid={!!errors.quantity}
+                aria-describedby={errors.quantity ? 'error-quantity' : undefined}
                 value={quantity}
-                onChange={(e) => setQuantity(e.target.value)}
+                onChange={(e) => { resetFeedback(); setQuantity(e.target.value); }}
                 placeholder="e.g., 2, 100"
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
               />
+              {errors.quantity && <p role="alert" id="error-quantity" className="mt-1 text-sm text-red-700">{errors.quantity}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="foodanalyzer-unit" className="block text-sm font-medium text-gray-700 mb-2">
                 Unit
               </label>
-              <select
+              <select id="foodanalyzer-unit"
+                aria-invalid={!!errors.unit}
+                aria-describedby={errors.unit ? 'error-unit' : undefined}
                 value={unit}
-                onChange={(e) => setUnit(e.target.value)}
+                onChange={(e) => { resetFeedback(); setUnit(e.target.value); }}
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
               >
                 <option value="g">Grams (g)</option>
                 <option value="kg">Kilograms (kg)</option>
                 <option value="piece">Piece</option>
-                <option value="plate">Plate</option>
-                <option value="cup">Cup</option>
+                <option value="plate">Plate (rice, ~200 g)</option>
+                <option value="cup">Cup (milk, 240 ml)</option>
                 <option value="ml">Milliliters (ml)</option>
+                <option value="packet">Packet</option>
                 <option value="slice">Slice</option>
               </select>
+              {errors.unit && <p role="alert" id="error-unit" className="mt-1 text-sm text-red-700">{errors.unit}</p>}
             </div>
           </div>
 
           <button
-            onClick={analyzFood}
+            onClick={analyzeFood}
             className="w-full py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-lg hover:shadow-lg transition-all flex items-center justify-center space-x-2"
           >
             <Calculator className="w-5 h-5" />
@@ -207,11 +215,11 @@ export function FoodAnalyzerPage() {
             <div className="flex flex-wrap gap-2">
               {quickFoods.map((quick) => (
                 <button
-                  key={quick}
-                  onClick={() => parseQuickFood(quick)}
+                  key={quick.label}
+                  onClick={() => selectQuickFood(quick)}
                   className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-green-100 hover:text-green-700 transition-all text-sm"
                 >
-                  {quick}
+                  {quick.label}
                 </button>
               ))}
             </div>
@@ -307,6 +315,7 @@ export function FoodAnalyzerPage() {
               <button
                 key={food}
                 onClick={() => {
+                  resetFeedback();
                   setFoodInput(food);
                   setQuantity('100');
                   setUnit('g');

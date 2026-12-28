@@ -404,7 +404,7 @@ export function DiseasePrecautionsPage() {
               >
                 <IconComponent className="w-8 h-8 mb-2 mx-auto" />
                 <div className={`text-sm font-semibold ${selectedDisease === disease ? 'text-white' : 'text-gray-700'}`}>
-                  {info.name.split(' ')[0]}
+                  {info.name.split(' (')[0]}
                 </div>
               </button>
             );
