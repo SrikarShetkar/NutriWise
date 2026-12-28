@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { optionsFor, price, slots, swaps, dayPlan, planId } from '../src/app/planner.ts';
+import { optionsFor, price, slots, swaps, dayPlan, planId, groceryList } from '../src/app/planner.ts';
 
 const profile = { dietaryRestrictions: 'vegetarian', budgetPerWeek: 700 };
 
@@ -48,4 +48,13 @@ test('impossible budgets return empty plans and invalid profiles fail closed', (
   assert.deepEqual(optionsFor({ ...profile, budgetPerWeek: 5 }).best, [{}]);
   assert.throws(() => optionsFor({ ...profile, allergies: 'invalid' }));
   assert.throws(() => optionsFor({ ...profile, budgetPerWeek: -5 }));
+});
+
+test('groceries consolidate known quantities and omit order days',()=>{
+ const {best}=optionsFor({dietaryRestrictions:'vegetarian',budgetPerWeek:1400});
+ const plan=best.find(p=>p.breakfast?.id===1);
+ const list=groceryList([{plan},{plan},{plan,mode:'order'}]);
+ assert.ok(list.some(x=>x.name.toLowerCase()==='banana'&&x.quantity===2&&x.unit==='piece'));
+ assert.ok(list.some(x=>x.name.toLowerCase()==='milk'&&x.quantity===400&&x.unit==='ml'));
+ assert.ok(list.every(x=>x.uses<=2 || x.name.toLowerCase().includes('rice')));
 });

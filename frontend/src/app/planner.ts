@@ -98,3 +98,26 @@ export function swaps(plan: Plan, slot: string, foods: Meal[], limit: number) {
   return foods.filter(food => food.category === slot && food.id !== plan[slot].id &&
     price(plan) - plan[slot].cost + food.cost <= limit);
 }
+
+// Quantities are aggregated only when explicitly present in the legacy meal item text.
+// Unknown amounts remain separate and never silently become grams or shopping quantities.
+export function groceryList(days: {plan: Plan; mode?:string}[]) {
+  const result = new Map<string,{name:string;unit:string;quantity:number;uses:number}>();
+  for(const day of days) if(day.mode!=='order') for(const meal of Object.values(day.plan)) for(const raw of meal.items){
+    const match=raw.match(/^(\d+(?:\.\d+)?)\s*(ml|g|cups?|slices?|rotis?|eggs?|bananas?)?\s*(.*)$/i);
+    let name=raw.trim(),unit='',quantity=0;
+    if(match){
+      const [,count,token,rest]=match;
+      if(token && /^(ml|g|cups?|slices?)$/i.test(token)){
+        name=rest.trim(); unit=token.toLowerCase().replace(/s$/,''); quantity=Number(count);
+      }else if(token && /^(rotis?|eggs?|bananas?)$/i.test(token)){
+        name=token.toLowerCase().replace(/s$/,'')+(rest?' '+rest:'');unit='piece';quantity=Number(count);
+      }else if(rest){name=rest.trim();unit='piece';quantity=Number(count);}
+      if(!name){name=raw.trim();unit='';quantity=0}
+    }
+    const key=name.toLowerCase()+'|'+unit;
+    const old=result.get(key);
+    result.set(key,{name:old?.name||name,unit,quantity:(old?.quantity||0)+quantity,uses:(old?.uses||0)+1});
+  }
+  return [...result.values()].sort((a,b)=>a.name.localeCompare(b.name));
+}

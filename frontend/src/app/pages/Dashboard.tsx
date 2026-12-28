@@ -21,7 +21,7 @@ import { apiService } from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
 
 import { addDays, format } from 'date-fns';
-import { optionsFor, price, dayPlan, planId, slots, swaps, type Plan } from '../planner';
+import { optionsFor, price, dayPlan, planId, slots, swaps, groceryList, type Plan } from '../planner';
 
 const FEATURED_RECIPES = [
   { id: 1, name: 'Masala Dosa', category: 'Breakfast', cost: 30, time: 30, calories: 320, image: 'https://images.unsplash.com/photo-1743517894265-c86ab035adef?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600&q=80' },
@@ -46,6 +46,8 @@ export function Dashboard() {
   const [feedback,setFeedback]=useState<Record<number,number>>({});
   const [student,setStudent]=useState(false);
   const [saving,setSaving]=useState(false);
+  const [actualCost,setActualCost]=useState<number|null>(null);
+  const [checked,setChecked]=useState<Record<string,boolean>>({});
   const storageKey = 'nutriwise-week-v1-' + user?.id;
 
   useEffect(() => {
@@ -77,6 +79,13 @@ export function Dashboard() {
     return () => { active = false; };
   }, [storageKey]);
 
+  useEffect(()=>{
+    let active=true;
+    apiService.studio<any[]>('/events?from='+format(today,'yyyy-MM-dd')+'&to='+format(addDays(today,6),'yyyy-MM-dd')).then(rows=>{
+      if(active)setActualCost(rows.filter(e=>e.kind==='expense').reduce((sum,e)=>sum+e.amount,0))
+    }).catch(()=>{if(active)setActualCost(null)});
+    return ()=>{active=false};
+  },[today]);
   const toggleNotifications = () => {
     const newValue = !notificationsEnabled;
     setNotificationsEnabled(newValue);
@@ -205,9 +214,7 @@ export function Dashboard() {
     } catch(e:any){setNotice('Not saved: '+e.message)} finally{setSaving(false)}
   };
   const save = (plan: Plan) => syncChoice({choice:planId(plan)});
-  const grocery = new Map<string,number>();
-  for(const day of week) if(modes[day.key]!=='order') for(const meal of Object.values(day.plan))
-    for(const item of meal.items) grocery.set(item,(grocery.get(item)||0)+1);
+  const grocery=groceryList(week.map(d=>({plan:d.plan,mode:modes[d.key]})));
   const cookCost=week.filter(d=>modes[d.key]!=='order').reduce((sum,d)=>sum+price(d.plan),0);
   const percent = dailyBudget ? Math.round(totalCost / dailyBudget * 100) : 0;
   const totalCalories = Object.values(mealPlan).reduce((sum: number, meal: any) => sum + (meal.calories || 0), 0);
@@ -455,9 +462,9 @@ export function Dashboard() {
 
             <section className="bg-white rounded-2xl p-5 border border-gray-100">
               <h3 className="font-bold text-gray-800 mb-2">Grocery checklist</h3>
-              <p className="text-sm text-gray-600 mb-3">Cook-at-home days only. Counts are meal uses, not precise shopping quantities. Confirm package sizes and recipe ingredients.</p>
-              {[...grocery].sort(([a],[b])=>a.localeCompare(b)).map(([item,count])=><label key={item} className="flex gap-2 items-start border-b border-gray-100 py-2 text-sm"><input type="checkbox"/><span>{item} · {count} use{count===1?'':'s'}</span></label>)}
-              <p className="mt-3 font-medium">Home meal estimate ₹{cookCost}</p>
+              <p className="text-sm text-gray-600 mb-3">Cook-at-home days only. Known quantities are combined only when units match. Unspecified amounts require checking the actual recipe.</p>
+              {grocery.map(({name,unit,quantity,uses})=>{const id=name+'|'+unit;return <label key={id} className="flex gap-2 items-start border-b border-gray-100 py-2 text-sm"><input type="checkbox" checked={!!checked[id]} onChange={e=>setChecked(p=>({...p,[id]:e.target.checked}))}/><span>{name} · {unit?quantity+' '+unit:uses+' uses (quantity unknown)'}</span></label>})}
+              <p className="mt-3 font-medium">Home meal estimate ₹{cookCost}</p><p className="text-sm mt-2">Actual food spending recorded: {actualCost===null?'Unavailable':'₹'+actualCost.toFixed(2)}</p>
             </section>
             {/* Budget Ring */}
             <div className="bg-white rounded-2xl p-5 shadow-lg border border-gray-100">

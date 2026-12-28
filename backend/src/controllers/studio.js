@@ -21,7 +21,9 @@ const cleanEvent = b => {
   if (b.kind==='water' && b.amount>3000 || b.kind==='weight' && b.amount>500) return null;
   const nutrients = {};
   if(b.kind==='food'){
-    if(!text(b.source,500)) return null;
+    const hasNutrition=['calories','protein','carbs','fats','fiber'].some(k=>b[k]!==null&&b[k]!==undefined);
+    if(hasNutrition&&!text(b.source,500)) return null;
+    if(!hasNutrition&&!text(b.source,500))b={...b,source:'Not recorded'};
     for(const k of ['calories','protein','carbs','fats','fiber']){
       if(b[k]!==null && b[k]!==undefined && !num(b[k],0,10000)) return null;
       nutrients[k]=b[k]??null;
@@ -82,7 +84,7 @@ studio.get('/choices',route(async(req,res)=>{
 }));
 studio.put('/choices/:day',route(async(req,res)=>{
   const day=req.params.day; const {choice,mode}=req.body;
-  if(!validDay(day)|| (choice!==undefined && (typeof choice!=='string'||!/^\d{1,2}(?:-\d{1,2}){3}$/.test(choice))) ||(mode!==undefined&&!['cook','order'].includes(mode))||(choice===undefined&&mode===undefined))return res.status(400).json({error:'Invalid planner choice'});
+  if(!validDay(day)|| (choice!==undefined && (typeof choice!=='string'||!/^\d{1,2}(?:-\d{1,2}){3}$/.test(choice)||choice.split('-').some((v,i)=>Number(v)!==0&&(Number(v)<i*4+1||Number(v)>i*4+4)))) ||(mode!==undefined&&!['cook','order'].includes(mode))||(choice===undefined&&mode===undefined))return res.status(400).json({error:'Invalid planner choice'});
   await run('INSERT INTO weekly_choices (userId,day,choice,mode) VALUES (?,?,?,?) ON CONFLICT(userId,day) DO UPDATE SET choice=COALESCE(excluded.choice,choice),mode=COALESCE(excluded.mode,mode)',[req.user.userId,day,choice??null,mode??null]);
   res.json({ok:true});
 }));
@@ -95,10 +97,16 @@ studio.put('/preferences/:id',route(async(req,res)=>{
   await run('INSERT INTO meal_feedback (userId,mealId,liked) VALUES (?,?,?) ON CONFLICT(userId,mealId) DO UPDATE SET liked=excluded.liked',[req.user.userId,id,req.body.liked]);
   res.json({ok:true});
 }));
+const scanCalls=new Map();
 studio.post('/scan',route(async(req,res)=>{
   if(!process.env.GEMINI_API_KEY)return res.status(503).json({error:'Food recognition is not configured on this server.'});
   const {mime,data}=req.body;
   if(!['image/jpeg','image/png','image/webp'].includes(mime)||typeof data!=='string'||data.length>1800000||!/^[A-Za-z0-9+/]+={0,2}$/.test(data))return res.status(400).json({error:'Upload a JPEG, PNG or WebP under 1.3 MB.'});
+  const now=Date.now(), prior=scanCalls.get(req.user.userId)||[];
+  for(const [id,times] of scanCalls)if(times.every(t=>now-t>3600000))scanCalls.delete(id);
+  const recent=prior.filter(t=>now-t<3600000);
+  if(recent.length>=10)return res.status(429).json({error:'Photo recognition limit reached. Try again later.'});
+  scanCalls.set(req.user.userId,[...recent,now]);
   const model=process.env.GEMINI_MODEL||'gemini-2.5-flash';
   if(!/^gemini-[a-z0-9.-]+$/.test(model))throw Error('Invalid model configuration');
   const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{
