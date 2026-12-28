@@ -28,6 +28,17 @@ test('PostgreSQL engine HTTP integration, persistence and account isolation',asy
     assert.equal(login.userId,a.userId);
     await call('/auth/login','POST',null,{email:'pg-a@example.test',password:'wrong'},401);
     await call('/auth/register','POST',null,credentials('pg-a'),409);
+    const stockItem={id:'one',name:'Rice',quantity:2,unit:'kg',place:'Shelf',expiry:''};
+    const list={revision:0,items:[stockItem],shopping:[{name:'Tomato',done:false}]};
+    await call('/studio/pantry','GET',null,undefined,401);
+    await call('/studio/pantry','PUT',a.token,list);
+    assert.deepEqual(await call('/studio/pantry','GET',login.token),{...list,revision:1});
+    assert.deepEqual((await call('/studio/pantry','GET',b.token)).items,[]);
+    await call('/studio/pantry','PUT',a.token,list,409);
+    await call('/studio/pantry','PUT',a.token,{...list,revision:1,items:[{...stockItem,quantity:-1}]},400);
+    await call('/studio/pantry','PUT',a.token,{...list,revision:1,items:[]});
+    await call('/studio/pantry','PUT',a.token,{...list,revision:1},409);
+    assert.equal((await call('/studio/pantry','GET',login.token)).items.length,0);
     const t=login.token;
     assert.equal((await call('/profile/me','GET',t)).userId,a.userId);
     await call('/profile/update','PUT',t,{age:22,weight:70,height:1.7,gender:'male',activityLevel:'lightly'});

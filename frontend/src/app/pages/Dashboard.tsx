@@ -156,17 +156,17 @@ export function Dashboard() {
     const isProfileMissing = error.toLowerCase().includes('profile');
     return (
       <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-emerald-50 flex items-center justify-center px-4">
-        <div className={`${isProfileMissing ? 'bg-blue-50 border-blue-200' : 'bg-red-50 border-red-200'} border rounded-lg p-8 max-w-md`}>
-          <AlertTriangle className={`w-10 h-10 ${isProfileMissing ? 'text-blue-500' : 'text-red-500'} mx-auto mb-4`} />
-          <h2 className={`text-xl font-bold ${isProfileMissing ? 'text-blue-800' : 'text-red-800'} mb-2`}>
+        <div className={`${isProfileMissing ? 'bg-white border-emerald-200' : 'bg-red-50 border-red-200'} border rounded-lg p-8 max-w-md`}>
+          <AlertTriangle className={`w-10 h-10 ${isProfileMissing ? 'text-emerald-700' : 'text-red-500'} mx-auto mb-4`} />
+          <h2 className={`text-xl font-bold ${isProfileMissing ? 'text-emerald-950' : 'text-red-800'} mb-2`}>
             {isProfileMissing ? 'Complete Your Profile' : 'Error Loading Dashboard'}
           </h2>
-          <p className={`${isProfileMissing ? 'text-blue-700' : 'text-red-700'} mb-6`}>{error}</p>
+          <p className={`${isProfileMissing ? 'text-emerald-800' : 'text-red-700'} mb-6`}>{error}</p>
           <div className="flex gap-3">
             {isProfileMissing ? (
               <button
                 onClick={() => navigate('/profile')}
-                className="flex-1 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 font-medium"
+                className="flex-1 px-4 py-2 bg-emerald-800 text-white rounded-lg hover:bg-emerald-900 font-medium"
               >
                 Complete Profile
               </button>
@@ -281,6 +281,7 @@ export function Dashboard() {
           </div>
         </div>
 
+        <Link className="pantry-entry" to="/pantry">Cook from my pantry <span>→</span></Link>
         <div className="plan-actions flex flex-wrap items-center gap-3 mb-5">
           <Link to="/wellness" className="rounded-xl bg-emerald-950 text-white px-4 py-3">Open food journal &amp; insights</Link>
           <button aria-pressed={student} onClick={()=>setStudent(v=>!v)} className="border rounded-xl px-4 py-3">{student?'Student mode on':'Student mode off'}</button>

@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { createBrowserRouter } from "react-router";
-import { SplashScreen } from "./pages/SplashScreen";
+const PantryPage = lazy(() => import("./pages/PantryPage"));
 import { LandingPageV2 } from "./pages/LandingPageV2";
 import { LoginPage } from "./pages/LoginPage";
 import { AdminLoginPage } from "./pages/AdminLoginPage";
@@ -23,19 +23,17 @@ import { AdminProtectedRoute } from "./components/AdminProtectedRoute";
 export const router = createBrowserRouter([
   {
     path: "/",
-    Component: SplashScreen,
+    Component: LandingPageV2,
   },
   {
     path: "/landing",
-    Component: RootLayout,
-    children: [
-      { index: true, Component: LandingPageV2 },
-    ],
+    Component: LandingPageV2,
   },
   {
     path: "/",
     Component: RootLayout,
     children: [
+      { path: "pantry", Component: () => <ProtectedRoute><PantryPage /></ProtectedRoute> },
       { path: "wellness", Component: () => <ProtectedRoute><WellnessPage /></ProtectedRoute> },
       { path: "login", Component: LoginPage },
       { path: "signup", Component: LoginPage }, // Reuse LoginPage for signup

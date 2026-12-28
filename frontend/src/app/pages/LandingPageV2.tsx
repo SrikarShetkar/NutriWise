@@ -1,95 +1,175 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { AnimatedBackground } from '../components/landing/AnimatedBackground';
-import { LandingNavbar as Navbar } from '../components/landing/Navbar';
-import { Hero } from '../components/landing/Hero';
-import { Features } from '../components/landing/Features';
-import { HowItWorks } from '../components/landing/HowItWorks';
-import { DashboardPreview } from '../components/landing/DashboardPreview';
-import { FinalCTA } from '../components/landing/FinalCTA';
+import { useState } from 'react';
+import { Link } from 'react-router';
+import {
+  ArrowRight,
+  BookOpen,
+  CalendarDays,
+  Check,
+  ChefHat,
+  Plus,
+  Refrigerator,
+  ShoppingBasket,
+} from 'lucide-react';
+import { useAuth } from '../../contexts/AuthContext';
+import { recipes } from '../recipes';
+import { key } from '../pantry';
+import '../design.css';
 
-export const LandingPageV2: React.FC = () => {
+const options = ['Egg Bhurji', 'Vegetable Khichdi', 'Banana Smoothie'].map((name) =>
+  recipes.find((r) => r.name === name)!,
+);
+const features = [
+  {
+    to: '/pantry',
+    Icon: Refrigerator,
+    title: 'My pantry',
+    copy: 'Track quantities, see what’s due soon and turn missing ingredients into a shopping list.',
+  },
+  {
+    to: '/recipes',
+    Icon: BookOpen,
+    title: 'Recipe finder',
+    copy: 'Search by ingredient and budget, then follow the cooking steps from your phone.',
+  },
+  {
+    to: '/dashboard',
+    Icon: CalendarDays,
+    title: 'Weekly planner',
+    copy: 'Set a weekly budget, swap individual meals and plan which days to cook.',
+  },
+];
+export function LandingPageV2() {
+  const { isAuthenticated } = useAuth();
+  const [dish, setDish] = useState(options[0]);
+  const [owned, setOwned] = useState(options[0].ingredients.slice(0, 4));
+  const missing = dish.ingredients.filter((i) => !owned.some((item) => key(item) === key(i)));
+  const start = isAuthenticated ? '/pantry' : '/signup?next=pantry';
   return (
-    <motion.div
-      className="relative min-h-screen overflow-x-hidden"
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, ease: 'easeOut' }}
-    >
-      {/* Animated Background */}
-      <AnimatedBackground />
-
-      {/* Navigation */}
-      <Navbar />
-
-      {/* Main Content */}
-      <main className="relative z-10">
-        {/* Hero Section */}
-        <Hero />
-
-        {/* Features Section */}
-        <Features />
-
-        {/* How It Works Section */}
-        <HowItWorks />
-
-        {/* Dashboard Preview Section */}
-        <DashboardPreview />
-
-        {/* Final CTA Section */}
-        <FinalCTA />
-      </main>
-
-      {/* Footer */}
-      <footer className="relative z-10 bg-gray-900 text-white py-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-6xl mx-auto">
-          <div className="grid md:grid-cols-4 gap-8">
-            {/* Brand */}
-            <div className="md:col-span-2">
-              <motion.div
-                className="flex items-center space-x-2 mb-4"
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6 }}
-                viewport={{ once: true }}
-              >
-                <div className="w-8 h-8 bg-gradient-to-r from-green-500 to-emerald-600 rounded-lg flex items-center justify-center">
-                  <span className="text-white font-bold text-sm">N</span>
-                </div>
-                <span className="text-xl font-bold">NutriWise</span>
-              </motion.div>
-              <p className="text-gray-400 mb-4 max-w-md">
-                AI-powered personalized nutrition for modern lifestyles. Make smarter food choices and achieve your health goals.
-              </p>
-              <p className="text-sm text-gray-500">
-                © 2024 NutriWise. All rights reserved.
-              </p>
-            </div>
-
-            {/* Quick Links */}
-            <div>
-              <h3 className="font-semibold mb-4">Product</h3>
-              <ul className="space-y-2 text-gray-400">
-                <li><a href="#" className="hover:text-white transition-colors">Features</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Pricing</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">API</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Integrations</a></li>
-              </ul>
-            </div>
-
-            {/* Support */}
-            <div>
-              <h3 className="font-semibold mb-4">Support</h3>
-              <ul className="space-y-2 text-gray-400">
-                <li><a href="#" className="hover:text-white transition-colors">Help Center</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Contact</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Privacy</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Terms</a></li>
-              </ul>
-            </div>
+    <div className="home-nw">
+      <header>
+        <div className="wrap">
+          <Link className="wordmark" to="/">
+            <ChefHat size={32} />
+            NutriWise
+          </Link>
+          <nav aria-label="Explore">
+            <a href="#demo">Try Pantry</a>
+            <a href="#tools">Features</a>
+          </nav>
+          <div className="home-links">
+            <Link to={isAuthenticated ? '/dashboard' : '/login'}>
+              {isAuthenticated ? 'Planner' : 'Log in'}
+            </Link>
+            <Link className="nw-action" to={start}>
+              {isAuthenticated ? 'Pantry' : 'Sign up'}
+            </Link>
           </div>
         </div>
+      </header>
+      <main>
+        <section className="hero wrap">
+          <div className="pitch">
+            <span className="eyebrow">PANTRY &amp; MEAL PLANNER</span>
+            <h1>
+              Good meals start <em>in your pantry.</em>
+            </h1>
+            <p>
+              Find Indian recipes with ingredients you already have. Plan your week in rupees and buy only
+              what’s missing.
+            </p>
+            <div className="hero-actions">
+              <Link className="nw-action" to={start}>
+                {isAuthenticated ? 'Open my pantry' : 'Build my pantry'} <ArrowRight size={19} />
+              </Link>
+              <a href="#demo">Try an example</a>
+            </div>
+          </div>
+          <div className="hero-photo">
+            <img
+              src="/meal.webp"
+              alt="Indian curries with rice, served family style"
+              width="960"
+              height="1080"
+            />
+            <div className="hero-note">
+              <span>
+                <ShoppingBasket size={22} />
+              </span>
+              <div>
+                <small>Sample shopping list</small>
+                <strong>Ginger, cumin &amp; ghee</strong>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section id="demo" className="wrap">
+          <div className="example">
+            <div>
+              <span className="eyebrow">PANTRY PREVIEW</span>
+              <h2>What can you cook?</h2>
+              <p>Pick a dish and tap the ingredients you have. The shopping list updates as you go.</p>
+              <div className="demo-tabs">
+                {options.map((r) => (
+                  <button
+                    key={r.name}
+                    aria-pressed={dish === r}
+                    onClick={() => {
+                      setDish(r);
+                      setOwned(r.ingredients.slice(0, 4));
+                    }}
+                  >
+                    {r.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="demo-recipe">
+              <h3>{dish.name}</h3>
+              <p>
+                {dish.time} min · ₹{dish.cost} estimated
+              </p>
+              <div className="quick-items">
+                {dish.ingredients.map((i) => (
+                  <button
+                    key={i}
+                    aria-pressed={owned.includes(i)}
+                    onClick={() => setOwned(owned.includes(i) ? owned.filter((n) => n !== i) : [...owned, i])}
+                  >
+                    {owned.includes(i) ? <Check size={16} /> : <Plus size={16} />}
+                    {i}
+                  </button>
+                ))}
+              </div>
+              <div role="status">
+                <strong>{missing.length ? 'To buy' : 'All listed ingredients selected'}</strong>
+                <p>{missing.join(', ')}</p>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section id="tools" className="wrap">
+          <h2>From your kitchen to your week</h2>
+          <div className="tools-grid">
+            {features.map(({ Icon, to, title, copy }) => (
+              <Link to={to} key={to}>
+                <Icon size={26} />
+                <h3>
+                  {title}
+                  <ArrowRight size={19} />
+                </h3>
+                <p>{copy}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      </main>
+      <footer className="wrap">
+        <span className="wordmark">
+          <ChefHat size={24} />
+          NutriWise
+        </span>
+        <Link to="/admin/login">Admin login</Link>
       </footer>
-    </motion.div>
+    </div>
   );
-};
+}

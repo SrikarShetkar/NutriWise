@@ -40,6 +40,9 @@ db.parallelize();
 
 function initializeDatabase() {
   db.serialize(() => {
+    db.run(`CREATE TABLE IF NOT EXISTS pantry_state (
+      userId INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      revision INTEGER NOT NULL, payload TEXT NOT NULL)`);
     db.run(`CREATE TABLE IF NOT EXISTS wellness_events (
       id INTEGER PRIMARY KEY AUTOINCREMENT, userId INTEGER NOT NULL, date TEXT NOT NULL,
       kind TEXT NOT NULL, payload TEXT NOT NULL)`);
@@ -93,6 +96,9 @@ function initializeDatabase() {
       )
     `);
 
+    db.run(`CREATE TRIGGER IF NOT EXISTS delete_pantry AFTER DELETE ON users BEGIN
+      DELETE FROM pantry_state WHERE userId=OLD.id;
+    END`);
     db.run(`CREATE TRIGGER IF NOT EXISTS delete_studio_data AFTER DELETE ON users BEGIN
       DELETE FROM wellness_events WHERE userId=OLD.id;
       DELETE FROM weekly_choices WHERE userId=OLD.id;

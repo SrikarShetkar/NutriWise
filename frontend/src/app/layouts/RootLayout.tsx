@@ -1,5 +1,5 @@
 import { Outlet, NavLink, Link, useLocation } from 'react-router';
-import { Search, BookOpen, ArrowRightLeft, Home, User, LayoutDashboard, ChefHat, Menu, X, LogIn, LogOut } from 'lucide-react';
+import { Search, BookOpen, Refrigerator, Home, User, LayoutDashboard, ChefHat, Menu, X, LogIn, LogOut } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { MealTimeNotifications } from '../components/MealTimeNotifications';
 import { Sidebar } from '../components/Sidebar';
@@ -11,7 +11,7 @@ const shortcuts = [
   { to: '/dashboard', label: 'Home', Icon: Home },
   { to: '/analyzer', label: 'Analyze', Icon: Search },
   { to: '/recipes', label: 'Recipes', Icon: BookOpen },
-  { to: '/swaps', label: 'Swaps', Icon: ArrowRightLeft },
+  { to: '/pantry', label: 'Pantry', Icon: Refrigerator },
   { to: '/profile', label: 'Profile', Icon: User },
 ];
 
@@ -43,6 +43,7 @@ export function RootLayout() {
 
   const navigation = [
     { name: 'Home', href: '/', icon: Home },
+    { name: 'Pantry', href: '/pantry', icon: Refrigerator },
     { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
     { name: 'Recipes', href: '/recipes', icon: ChefHat },
   ];
@@ -54,7 +55,7 @@ export function RootLayout() {
   const navItems = !isAuthenticated || isAdmin ? [...navigation, adminLink] : navigation;
 
   return (
-    <div data-page={appPage ? location.pathname.slice(1) : undefined} className="min-h-screen bg-gradient-to-br from-green-50 via-white to-emerald-50">
+    <div data-admin={location.pathname.startsWith('/admin') || undefined} data-page={appPage ? location.pathname.slice(1) : undefined} className="min-h-screen bg-gradient-to-br from-green-50 via-white to-emerald-50">
       {/* Meal Time Notifications */}
       {isAuthenticated && <MealTimeNotifications />}
 
@@ -104,7 +105,7 @@ export function RootLayout() {
                   {showSidebar && (
                     <button
                       onClick={() => setSidebarOpen(!sidebarOpen)}
-                      className="flex items-center space-x-2 px-4 py-2 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition-all"
+                      className="flex items-center space-x-2 px-2 py-2 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition-all"
                     >
                       <Menu className="w-4 h-4" />
                       <span>{sidebarOpen ? 'Hide' : 'More'}</span>
@@ -117,7 +118,8 @@ export function RootLayout() {
                       <Link
                         key={item.name}
                         to={item.href}
-                        className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-all ${
+                        aria-current={isActive ? 'page' : undefined}
+                        className={`flex items-center space-x-2 px-2 py-2 rounded-lg transition-all ${
                           isLanding || isAdminLogin
                             ? isActive
                               ? 'bg-green-100 text-green-700'
@@ -134,7 +136,7 @@ export function RootLayout() {
                     <>
                       <Link
                         to="/profile"
-                        className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-all ${
+                        className={`flex items-center space-x-2 px-2 py-2 rounded-lg transition-all ${
                           isLanding || isAdminLogin
                             ? 'bg-gradient-to-r from-green-500 to-emerald-600 text-white hover:shadow-lg'
                             : 'text-white/80 hover:text-white hover:bg-white/10'
@@ -145,7 +147,7 @@ export function RootLayout() {
                       </Link>
                       <button
                         onClick={handleLogout}
-                        className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-all ${
+                        className={`flex items-center space-x-2 px-2 py-2 rounded-lg transition-all ${
                           isLanding || isAdminLogin
                             ? 'text-gray-600 hover:bg-green-50 hover:text-green-600'
                             : 'text-white/80 hover:text-white hover:bg-white/10'
@@ -158,7 +160,7 @@ export function RootLayout() {
                   ) : (
                     <Link
                       to="/login"
-                      className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-all ${
+                      className={`flex items-center space-x-2 px-2 py-2 rounded-lg transition-all ${
                         isLanding || isAdminLogin
                           ? 'bg-gradient-to-r from-green-500 to-emerald-600 text-white hover:shadow-lg'
                           : 'text-white/80 hover:text-white hover:bg-white/10'
@@ -215,6 +217,7 @@ export function RootLayout() {
                       <Link
                         key={item.name}
                         to={item.href}
+                        aria-current={isActive ? 'page' : undefined}
                         onClick={() => setMobileMenuOpen(false)}
                         className={`flex items-center space-x-3 px-4 py-3 rounded-lg transition-all ${
                           isLanding || isAdminLogin

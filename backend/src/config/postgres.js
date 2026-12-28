@@ -27,6 +27,10 @@ export async function initializePostgres(pool, { seed=true }={}) {
       await client.query(schema);
       await client.query('INSERT INTO nutriwise_schema_version VALUES (1)');
     }
+    // Existing databases already have the base schema.
+    await client.query(`CREATE TABLE IF NOT EXISTS pantry_state (
+      userId INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      revision INTEGER NOT NULL, payload TEXT NOT NULL)`);
     const seeded=await client.query('SELECT version FROM nutriwise_schema_version WHERE version=2');
     if(seed && !seeded.rows.length) {
       for (const [code,name,protein,fats,fiber,carbs,kj] of starter) {

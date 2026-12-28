@@ -39,9 +39,47 @@ studio.use(route(async(req,res,next)=>{
   if(!user)return res.status(401).json({error:'Account unavailable'});
   req.user.role=user.role;next();
 }));
+const units = ['g','kg','ml','L','pcs','cups','packs'];
+const validItem = i => i && text(i.id,64) && text(i.name,80) &&
+  units.includes(i.unit) && num(i.quantity,0.001,1000000) &&
+  (i.expiry === '' || validDay(i.expiry)) && ['Shelf','Fridge','Freezer'].includes(i.place);
+
+studio.get('/pantry',route(async(req,res)=>{
+  const [row] = await all('SELECT revision,payload FROM pantry_state WHERE userId=?',[req.user.userId]);
+  res.set('Cache-Control','private, no-store');
+  res.json(row ? {...JSON.parse(row.payload),revision:row.revision} : {revision:0,items:[],shopping:[]});
+}));
+
+studio.put('/pantry',route(async(req,res)=>{
+  const {revision,items,shopping} = req.body || {};
+  if (!Number.isSafeInteger(revision) || revision<0 ||
+      !Array.isArray(items) || items.length>300 || !items.every(validItem) ||
+      new Set(items.map(i=>i.id)).size!==items.length ||
+      !Array.isArray(shopping) || shopping.length>300 ||
+      !shopping.every(i=>i && text(i.name,80) && typeof i.done==='boolean')) {
+    return res.status(400).json({error:'Check ingredient names, quantities and dates. Limit each list to 300 entries.'});
+  }
+  const payload = JSON.stringify({
+    items:items.map(({id,name,quantity,unit,place,expiry})=>({id,name:name.trim(),quantity,unit,place,expiry})),
+    shopping:shopping.map(({name,done})=>({name:name.trim(),done}))
+  });
+  // Refuse stale writes from another device instead of losing a newer edit.
+  const changed = revision === 0
+    ? await run('INSERT INTO pantry_state (userId,revision,payload) VALUES (?,1,?) ON CONFLICT(userId) DO NOTHING',[req.user.userId,payload])
+    : await run('UPDATE pantry_state SET payload=?, revision=revision+1 WHERE userId=? AND revision=?',[payload,req.user.userId,revision]);
+  if (!changed) return res.status(409).json({error:'Pantry changed on another device. Refresh your list before editing.'});
+  res.json({revision:revision+1});
+}));
+
 studio.get('/pantry-recipes',route(async(req,res)=>{
-  const saved=await all('SELECT id,name,ingredients FROM recipes ORDER BY name');
-  res.json([...saved.map(r=>({...r,ingredients:JSON.parse(r.ingredients||'[]')})),...dataset.recipes.map(r=>({id:r.id,name:r.name,ingredients:r.ingredients.map(i=>i.item+' — '+i.quantity)}))]);
+  const saved=await all('SELECT id,name,ingredients,cost,time,steps FROM recipes ORDER BY name');
+  const list = value => {
+    try { const rows=JSON.parse(value); return Array.isArray(rows) ? rows.filter(v=>typeof v==='string' && v.trim()) : []; }
+    catch { return []; }
+  };
+  res.json([...saved.map(r=>({...r,ingredients:list(r.ingredients),steps:list(r.steps)})),
+    ...dataset.recipes.map(r=>({id:r.id,name:r.name,cost:r.price_inr,time:r.total_time_mins,
+      ingredients:r.ingredients.map(i=>i.item+' — '+i.quantity),steps:r.steps.map(s=>s.instruction)}))]);
 }));
 studio.get('/catalogue',route(async(req,res)=>{
   const records=await all('SELECT * FROM sourced_foods ORDER BY name');

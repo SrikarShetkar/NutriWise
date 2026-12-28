@@ -12,6 +12,7 @@ export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { login, register } = useAuth();
+  const pantry = new URLSearchParams(location.search).get('next') === 'pantry';
   const isLogin = location.pathname !== '/signup';
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -78,7 +79,7 @@ export function LoginPage() {
     try {
       if (isLogin) {
         await login(formData.email.trim(), formData.password);
-        navigate('/dashboard', { replace: true });
+        navigate(pantry ? '/pantry' : '/dashboard', { replace: true });
       } else {
         await register({
           username: formData.name.trim() || formData.email.split('@')[0],
@@ -87,7 +88,7 @@ export function LoginPage() {
           confirmPassword: formData.confirmPassword,
         });
 
-        navigate('/profile', { replace: true });
+        navigate(pantry ? '/pantry' : '/profile', { replace: true });
       }
     } catch (error: any) {
       setError(error?.message || 'An error occurred while signing in.');
@@ -337,7 +338,7 @@ export function LoginPage() {
                 <p className="text-gray-600">
                   {isLogin ? "Don't have an account?" : 'Already have an account?'}{' '}
                   <button
-                    onClick={() => navigate(isLogin ? '/signup' : '/login')}
+                    onClick={() => navigate((isLogin ? '/signup' : '/login') + (pantry ? '?next=pantry' : ''))}
                     className="text-green-600 hover:text-green-700 font-semibold"
                   >
                     {isLogin ? 'Sign Up' : 'Sign In'}

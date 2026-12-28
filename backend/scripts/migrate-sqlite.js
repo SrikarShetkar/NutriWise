@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import sqlite3 from 'sqlite3';
 import { initializePostgres, postgresPool } from '../src/config/postgres.js';
 
-const tables=['users','user_profiles','foods','recipes','meal_plans','meal_plan_items','food_logs','saved_foods','wellness_events','weekly_choices','meal_feedback','sourced_foods','seasonal_foods','vitamin_sources','nutrition_tips'];
+const tables=['users','user_profiles','foods','recipes','meal_plans','meal_plan_items','food_logs','saved_foods','wellness_events','weekly_choices','pantry_state','meal_feedback','sourced_foods','seasonal_foods','vitamin_sources','nutrition_tips'];
 export async function migrate(source,pool) {
   const all=(sql)=>new Promise((resolve,reject)=>source.all(sql,(err,rows)=>err?reject(err):resolve(rows)));
   await initializePostgres(pool,{seed:false});

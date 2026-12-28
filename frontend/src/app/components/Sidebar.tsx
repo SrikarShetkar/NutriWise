@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import {
+  Refrigerator,
   Calculator,
   Scale,
   ArrowRightLeft,
@@ -27,6 +28,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
   const [expandedMenu, setExpandedMenu] = useState<string | null>(null);
 
   const menuItems = [
+    { name: 'My pantry', href: '/pantry', icon: Refrigerator },
     { name: 'Weekly Planner', href: '/dashboard', icon: Leaf },
     { name: 'Recipe Finder', href: '/recipes', icon: BookOpen },
     { name: 'Profile', href: '/profile', icon: Heart },
