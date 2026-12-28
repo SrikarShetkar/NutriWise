@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import bcrypt from 'bcryptjs';
 import sqlite3 from 'sqlite3';
 import path from 'path';
@@ -19,13 +19,42 @@ const db = await new Promise((resolve, reject) => {
   });
 });
 db.configure('busyTimeout', 5000);
+// Keep the readiness query in the same serial queue as schema creation.
+db.serialize();
 initializeDatabase();
 await new Promise((resolve, reject) => {
   db.get('SELECT id FROM foods LIMIT 1', error => error ? reject(error) : resolve());
 });
 
+const starter = JSON.parse(readFileSync(new URL('../../data/ifct-starter.json', import.meta.url)));
+for (const [code,name,protein,fats,fiber,carbs,kj] of starter) {
+  await new Promise((resolve,reject)=>db.run(
+    'INSERT OR IGNORE INTO sourced_foods (name,category,source,sourceId,reference,preparation,calories,protein,carbs,fats,fiber) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+    [name,code.startsWith('A')?'Cereals and millets':'Grain legumes','IFCT 2017',code,
+      'ICMR-NIN IFCT 2017 Table 1, '+code+'; https://nin.res.in/ebooks/IFCT2017_16122024.pdf; per 100g edible portion; available carbohydrate; kJ converted to kcal',
+      ['A012','A024','A014','A011','A021','A022','A023','A018'].includes(code)?'as sold':'raw',
+      Math.round(kj/4.184*10)/10,protein,carbs,fats,fiber],
+    err=>err?reject(err):resolve()));
+}
+db.parallelize();
+
 function initializeDatabase() {
   db.serialize(() => {
+    db.run(`CREATE TABLE IF NOT EXISTS wellness_events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, userId INTEGER NOT NULL, date TEXT NOT NULL,
+      kind TEXT NOT NULL, payload TEXT NOT NULL)`);
+    db.run('CREATE INDEX IF NOT EXISTS wellness_user_date ON wellness_events(userId,date)');
+    db.run(`CREATE TABLE IF NOT EXISTS weekly_choices (
+      userId INTEGER NOT NULL, day TEXT NOT NULL, choice TEXT, mode TEXT,
+      PRIMARY KEY(userId,day))`);
+    db.run(`CREATE TABLE IF NOT EXISTS meal_feedback (
+      userId INTEGER NOT NULL, mealId INTEGER NOT NULL, liked INTEGER NOT NULL,
+      PRIMARY KEY(userId,mealId))`);
+    db.run(`CREATE TABLE IF NOT EXISTS sourced_foods (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, category TEXT NOT NULL,
+      source TEXT NOT NULL, sourceId TEXT NOT NULL, reference TEXT NOT NULL, preparation TEXT NOT NULL,
+      calories REAL NOT NULL, protein REAL NOT NULL, carbs REAL NOT NULL, fats REAL NOT NULL, fiber REAL NOT NULL,
+      UNIQUE(source,sourceId))`);
     // 1. Users table
     db.run(`
       CREATE TABLE IF NOT EXISTS users (
@@ -61,6 +90,11 @@ function initializeDatabase() {
       )
     `);
 
+    db.run(`CREATE TRIGGER IF NOT EXISTS delete_studio_data AFTER DELETE ON users BEGIN
+      DELETE FROM wellness_events WHERE userId=OLD.id;
+      DELETE FROM weekly_choices WHERE userId=OLD.id;
+      DELETE FROM meal_feedback WHERE userId=OLD.id;
+    END`);
     // 3. AUTOMATIC PROFILE TRIGGER
     // This solves the "User profile not found" error by creating a profile 
     // immediately after a user signs up.

@@ -13,19 +13,22 @@ import verifyToken from './middleware/auth.js';
 import { validateRegistration, validateProfile } from './middleware/validate.js';
 import errorHandler from './middleware/errorHandler.js';
 import cors from 'cors';
+import { studio } from './controllers/studio.js';
 
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
 // Middleware
-app.use(express.json());
+app.use(express.json({limit: '2mb'}));
 app.use(
   cors({
     origin: (process.env.ALLOWED_ORIGINS || 'http://localhost:5173,http://localhost:5174,http://localhost:5175,http://127.0.0.1:5173,http://127.0.0.1:5174,http://127.0.0.1:5175').split(','),
     credentials: true,
   })
 );
+
+app.use('/api/studio', studio);
 
 // Routes
 app.use('/api/auth', express.Router()
@@ -146,7 +149,8 @@ app.get('/api/health', (req, res) => {
 app.use(errorHandler);
 
 // Start server
-app.listen(PORT, () => {
+export default app;
+if (process.env.NODE_ENV !== 'test') app.listen(PORT, () => {
   console.log(`NutriWise Backend running on http://localhost:${PORT}`);
   console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
 });

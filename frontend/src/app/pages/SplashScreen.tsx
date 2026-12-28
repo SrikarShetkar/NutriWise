@@ -64,8 +64,8 @@ export const SplashScreen: React.FC = () => {
       // Small delay before transitioning
       setTimeout(() => {
         navigate('/landing');
-      }, 500);
-    }, 3500); // Total animation time
+      }, 50);
+    }, 250); // Total animation time
 
     return () => clearTimeout(timer);
   }, [navigate]);

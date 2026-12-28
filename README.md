@@ -39,3 +39,22 @@ To provision a first administrator, set DEFAULT_ADMIN_EMAIL and DEFAULT_ADMIN_PA
 
 - LinkedIn: https://linkedin.com/in/srikar-shetkar0725
 - GitHub: https://github.com/SrikarShetkar
+
+## NutriWise 2.0 review build
+
+Use Node.js 22+ (Node 24 used for tests). The planner is at /dashboard; Wellness Studio is at /wellness and in the More menu. The existing recipes, analyzer, comparison, swaps, tips, seasonal, vitamin, health guide and admin routes remain available.
+
+### Start and deploy
+1. Install with npm ci separately in backend and frontend, and configure backend/.env from its example. Use a persistent DATABASE_PATH; make a backup before upgrading. Schema changes are additive.
+2. Run npm start in backend and npm run dev in frontend. The Vite development proxy forwards /api to port 5000. For separated production deployments, set VITE_API_BASE_URL (including /api) and ALLOWED_ORIGINS to the actual frontend origin; build with npm run build.
+3. Deploy Express to a persistent process with an attached disk for SQLite. A stateless Vercel function cannot safely persist SQLite writes. Supabase migration and production deployment are not performed by this PR.
+4. Optional: configure GEMINI_API_KEY and GEMINI_MODEL on the server. Image recognition returns candidate names, not nutritional values. Confirm identity/portion manually. API calls transmit the image to Google.
+5. Tests: backend npm test; frontend node --experimental-strip-types --test test/planner.test.mjs; npm run build.
+
+### Data and limitations
+- Starter: 37 source-checked cereal/millet/legume records from ICMR-NIN, Indian Food Composition Tables 2017, Table 1 (https://nin.res.in/ebooks/IFCT2017_16122024.pdf). Source codes retained. Data shape: food code, name, protein, fat, total dietary fibre, available carbohydrate (grams), energy (kJ) per 100g edible portion. Energy converted using 4.184 kJ/kcal. Values are reported means, not values for cooked dishes; distinguish raw and as-sold.
+- 171 existing mixed food listings are searchable with legacy prices labeled estimates, but without unverified nutrients in the new catalogue. The existing legacy pages have not been audited against IFCT. The 300+ verified-item target is not met.
+- Admin Sources form accepts source-linked per-100g data. Attribution does not automatically establish accuracy. Food log nutrients are calculated on the server for source-backed records; manual label entries remain user-provided.
+- Account-scoped weekly choices, likes/dislikes, journal, expenses, weight and water entries persist in SQLite. Old local choices remain as a local fallback until individually saved. Cross-device use requires a shared running backend.
+- Planner ranks legacy meal ideas by budget/coverage and user preference, with a student fast-prep toggle; it does not prescribe calorie targets or claim medical/dietary adequacy. Complete recipe quantities for every item, fully personalized nutrition optimization, nutrition adequacy score, delivery-price integrations, advanced cloud sync and applied medical validation are outstanding. Grocery checklist consolidates explicit quantities for matching ingredient names and units, keeps unspecified amounts as meal-use counts, excludes order days, and shows home meal cost estimates and actual logged spending. Delivery costs must be entered as actual expenses.
+- The scan integration needs a real provider key and live validation; no provider key used in automated tests. The browser runtime could not be launched in the review environment; visual/device checks remain required.

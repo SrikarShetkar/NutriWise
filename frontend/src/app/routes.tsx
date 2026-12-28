@@ -1,19 +1,21 @@
+import { lazy, Suspense } from 'react';
 import { createBrowserRouter } from "react-router";
 import { SplashScreen } from "./pages/SplashScreen";
 import { LandingPageV2 } from "./pages/LandingPageV2";
 import { LoginPage } from "./pages/LoginPage";
 import { AdminLoginPage } from "./pages/AdminLoginPage";
-import { AdminDashboardPage } from "./pages/AdminDashboardPage";
-import { ProfilePage } from "./pages/ProfilePage";
-import { Dashboard } from "./pages/Dashboard";
-import { RecipeFinderPage } from "./pages/RecipeFinderPage";
-import { ComparisonPage } from "./pages/ComparisonPage";
-import { NutritionTipsPage } from "./pages/NutritionTipsPage";
-import { FoodAnalyzerPage } from "./pages/FoodAnalyzerPage";
-import { SeasonalFoodsPage } from "./pages/SeasonalFoodsPage";
-import { FoodSwapsPage } from "./pages/FoodSwapsPage";
-import { DiseasePrecautionsPage } from "./pages/DiseasePrecautionsPage";
-import { VitaminSourcesPage } from "./pages/VitaminSourcesPage";
+const AdminDashboardPage = lazy(() => import("./pages/AdminDashboardPage").then(m=>({default:m.AdminDashboardPage})));
+const ProfilePage = lazy(() => import("./pages/ProfilePage").then(m=>({default:m.ProfilePage})));
+const WellnessPage = lazy(() => import("./pages/WellnessPage").then(m=>({default:m.WellnessPage})));
+const Dashboard = lazy(() => import("./pages/Dashboard").then(m=>({default:m.Dashboard})));
+const RecipeFinderPage = lazy(() => import("./pages/RecipeFinderPage").then(m=>({default:m.RecipeFinderPage})));
+const ComparisonPage = lazy(() => import("./pages/ComparisonPage").then(m=>({default:m.ComparisonPage})));
+const NutritionTipsPage = lazy(() => import("./pages/NutritionTipsPage").then(m=>({default:m.NutritionTipsPage})));
+const FoodAnalyzerPage = lazy(() => import("./pages/FoodAnalyzerPage").then(m=>({default:m.FoodAnalyzerPage})));
+const SeasonalFoodsPage = lazy(() => import("./pages/SeasonalFoodsPage").then(m=>({default:m.SeasonalFoodsPage})));
+const FoodSwapsPage = lazy(() => import("./pages/FoodSwapsPage").then(m=>({default:m.FoodSwapsPage})));
+const DiseasePrecautionsPage = lazy(() => import("./pages/DiseasePrecautionsPage").then(m=>({default:m.DiseasePrecautionsPage})));
+const VitaminSourcesPage = lazy(() => import("./pages/VitaminSourcesPage").then(m=>({default:m.VitaminSourcesPage})));
 import { RootLayout } from "./layouts/RootLayout";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { AdminProtectedRoute } from "./components/AdminProtectedRoute";
@@ -34,6 +36,7 @@ export const router = createBrowserRouter([
     path: "/",
     Component: RootLayout,
     children: [
+      { path: "wellness", Component: () => <ProtectedRoute><WellnessPage /></ProtectedRoute> },
       { path: "login", Component: LoginPage },
       { path: "signup", Component: LoginPage }, // Reuse LoginPage for signup
       { path: "admin/login", Component: AdminLoginPage },
