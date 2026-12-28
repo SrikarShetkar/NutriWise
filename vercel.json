@@ -4,9 +4,10 @@
   "buildCommand": "npm run build",
   "outputDirectory": "frontend/dist",
   "functions": {
-    "api/[...path].js": {"includeFiles":"backend/{data/*.json,src/config/postgres-schema.sql}"}
+    "api/handler.js": {"includeFiles":"backend/{data/*.json,src/config/postgres-schema.sql}"}
   },
   "rewrites": [
+    {"source": "/api/:path*", "destination": "/api/handler?__nutriwise_path=:path*"},
     {"source": "/((?!api(?:/|$)|assets(?:/|$)).*)", "destination": "/index.html"}
   ]
 }
