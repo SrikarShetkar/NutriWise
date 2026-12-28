@@ -1,7 +1,11 @@
+import { FoodPhoto } from '../components/FoodPhoto';
+import { useMobile } from '../useMobile';
 import { useState, useEffect } from 'react';
 import { Sun, Cloud, CloudRain, Snowflake, TrendingDown, Heart, Zap, Shield, User } from 'lucide-react';
 
 export function SeasonalFoodsPage() {
+  const mobile = useMobile();
+  const [expanded, setExpanded] = useState<string | null>(null);
   const [selectedSeason, setSelectedSeason] = useState(() => {
     const month = new Date().getMonth() + 1;
     if (month >= 3 && month <= 6) return 'summer';
@@ -285,12 +289,12 @@ export function SeasonalFoodsPage() {
         </div>
 
         {/* Season Selector */}
-        <div className="grid md:grid-cols-3 gap-6 mb-8">
+        <div className="season-options grid md:grid-cols-3 gap-6 mb-8">
           {seasons.map((season) => {
             const SeasonIcon = season.icon;
             return (
               <button
-                key={season.id}
+                key={season.id} aria-pressed={selectedSeason === season.id}
                 onClick={() => setSelectedSeason(season.id)}
                 className={`p-6 rounded-2xl transition-all border-2 ${
                   selectedSeason === season.id
@@ -309,7 +313,7 @@ export function SeasonalFoodsPage() {
         </div>
 
         {/* Season Banner */}
-        <div className={`bg-gradient-to-r ${currentSeasonInfo.color} rounded-2xl p-8 text-white mb-8 shadow-xl`}>
+        <div className={`season-banner bg-gradient-to-r ${currentSeasonInfo.color} rounded-2xl p-8 text-white mb-8 shadow-xl`}>
           <div className="flex items-start space-x-4">
             <Icon className="w-16 h-16 opacity-90" />
             <div className="flex-1">
@@ -336,9 +340,16 @@ export function SeasonalFoodsPage() {
               key={food.name}
               className="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 hover:shadow-xl transition-all"
             >
-              {/* Food Image Header */}
+              {mobile ? (
+                <button className="food-row" aria-expanded={expanded === food.name}
+                  onClick={() => setExpanded(expanded === food.name ? null : food.name)}>
+                  <FoodPhoto src={food.image} alt="" className="size-12 object-cover rounded-xl" />
+                  <span><strong>{food.name}</strong><small>{food.cost} · Save {food.savingPercent}%</small></span>
+                  <span aria-hidden="true">{expanded === food.name ? '−' : '+'}</span>
+                </button>
+              ) : (
               <div className="relative h-48 overflow-hidden">
-                <img 
+                <FoodPhoto
                   src={food.image} 
                   alt={food.name}
                   className="w-full h-full object-cover"
@@ -355,7 +366,8 @@ export function SeasonalFoodsPage() {
                 </div>
               </div>
 
-              <div className="p-6 space-y-4">
+              )}
+              <div hidden={mobile && expanded !== food.name} className="p-6 space-y-4">
                 {/* Nutrition Info */}
                 <div className="grid grid-cols-3 gap-2 text-center">
                   <div className="bg-orange-50 rounded-lg p-2">

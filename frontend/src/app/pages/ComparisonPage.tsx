@@ -204,7 +204,7 @@ export function ComparisonPage() {
         </div>
 
         {/* Custom Food Input */}
-        <div className="bg-gradient-to-r from-green-700 to-emerald-700 rounded-2xl p-6 mb-8 shadow-xl">
+        <div className="food-search bg-gradient-to-r from-green-700 to-emerald-700 rounded-2xl p-6 mb-8 shadow-xl">
           <h2 className="text-xl font-bold text-white mb-4 flex items-center">
             <Plus className="w-6 h-6 mr-2" />
             Compare Your Own Food
@@ -217,8 +217,8 @@ export function ComparisonPage() {
                 value={customFoodInput}
                 onChange={(e) => setCustomFoodInput(e.target.value)}
                 onKeyPress={(e) => e.key === 'Enter' && handleCustomComparison()}
-                placeholder="Enter food name (e.g., burger, pizza, maggi)"
-                className="w-full pl-10 pr-4 py-3 border-0 rounded-lg text-gray-900 focus:ring-2 focus:ring-white"
+                placeholder="Try burger or pizza"
+                className="w-full pl-10 pr-4 py-3 border-0 bg-white rounded-lg text-gray-900 focus:ring-2 focus:ring-white"
               />
             </div>
             <button
@@ -248,7 +248,7 @@ export function ComparisonPage() {
         {!showCustomComparison && (
           <div className="mb-8">
             <h2 className="text-xl font-bold mb-4">Or Select a Pre-made Comparison</h2>
-            <div className="grid md:grid-cols-4 gap-4">
+            <div className="compare-options grid md:grid-cols-4 gap-4">
               {comparisons.map((comp) => (
                 <button
                   key={comp.id}
@@ -288,7 +288,7 @@ export function ComparisonPage() {
             <TrendingDown className="w-8 h-8 flex-shrink-0" />
             <div>
               <h3 className="text-xl font-bold mb-2">Your Potential Savings</h3>
-              <div className="grid md:grid-cols-3 gap-4 mt-4">
+              <div className="saving-totals grid md:grid-cols-3 gap-4 mt-4">
                 <div>
                   <div className="text-3xl font-bold">₹{savings}</div>
                   <div className="text-green-100">Per Meal</div>

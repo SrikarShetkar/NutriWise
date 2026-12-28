@@ -181,7 +181,7 @@ export function LoginPage() {
 
         {/* Right Side - Login Form */}
         <motion.div
-          initial={{ opacity: 0, x: 20 }}
+          initial={{ opacity: 0 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.5 }}
         >
@@ -285,7 +285,7 @@ export function LoginPage() {
                 )}
 
                 {isLogin && (
-                  <div className="flex items-center justify-between text-sm">
+                  <div className="flex flex-wrap gap-1 items-center justify-between text-sm">
                     <label className="flex items-center space-x-2 cursor-pointer">
                       <input
                         type="checkbox"

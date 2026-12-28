@@ -232,7 +232,7 @@ export function Dashboard() {
           {userName && (
             <div className="mb-3 text-lg flex flex-wrap gap-2 items-center justify-between">
               <div>
-                <span className="text-gray-600">Heyyy!! </span>
+                <span className="text-gray-600">Hello, </span>
                 <span className="font-bold text-green-600 text-xl">{userName}</span>
                 <span className="text-gray-600"> 👋</span>
               </div>
@@ -268,7 +268,7 @@ export function Dashboard() {
               </div>
               <Link to="/profile" className="underline text-sm">Edit budget &amp; diet</Link>
             </div>
-            <div className="grid grid-cols-7 gap-1 sm:gap-3">
+            <div className="week-days grid grid-cols-7 gap-1 sm:gap-3">
               {week.map((day, i) => (
                 <button key={day.key} aria-pressed={index === i}
                   onClick={() => { setIndex(i); setNotice(''); }}
@@ -281,14 +281,14 @@ export function Dashboard() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 mb-5">
+        <div className="plan-actions flex flex-wrap items-center gap-3 mb-5">
           <Link to="/wellness" className="rounded-xl bg-emerald-950 text-white px-4 py-3">Open food journal &amp; insights</Link>
           <button aria-pressed={student} onClick={()=>setStudent(v=>!v)} className="border rounded-xl px-4 py-3">{student?'Student mode on':'Student mode off'}</button>
           <label className="flex gap-2 items-center">Meal mode<select disabled={saving} value={modes[key]||'cook'} onChange={e=>syncChoice({mode:e.target.value})} className="border rounded-lg p-2"><option value="cook">Cook at home</option><option value="order">Order in</option></select></label>
         </div>
         {modes[key]==='order'&&<p className="bg-amber-50 p-3 rounded-xl mb-4">This day is excluded from groceries. Delivery prices and availability are not known; search your preferred delivery app and log the actual expense.</p>}
         {/* Stats Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
+        <div className="plan-stats grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
           <div className="bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl p-6 text-white shadow-lg">
             <DollarSign className="w-8 h-8 mb-3 opacity-90" />
             <div className="text-3xl font-bold mb-1">₹{totalCost}</div>

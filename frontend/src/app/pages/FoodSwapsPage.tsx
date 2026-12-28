@@ -1,3 +1,4 @@
+import { useMobile } from '../useMobile';
 import { useState } from 'react';
 import { Search, ArrowRight, DollarSign, Flame, Apple, TrendingDown, Sparkles, Heart } from 'lucide-react';
 
@@ -14,6 +15,8 @@ interface SwapSuggestion {
 }
 
 export function FoodSwapsPage() {
+  const mobile = useMobile();
+  const [expanded, setExpanded] = useState<string | null>(null);
   const [junkFood, setJunkFood] = useState('');
   const [budget, setBudget] = useState('');
   const [swapResults, setSwapResults] = useState<{
@@ -285,7 +288,7 @@ export function FoodSwapsPage() {
         </div>
 
         {/* Search Card */}
-        <div className="bg-gradient-to-br from-green-700 to-emerald-700 rounded-3xl shadow-2xl p-8 text-white mb-8">
+        <div className="food-search bg-gradient-to-br from-green-700 to-emerald-700 rounded-3xl shadow-2xl p-8 text-white mb-8">
           <h2 className="text-2xl font-bold mb-6 flex items-center">
             <Sparkles className="w-7 h-7 mr-2" />
             Find Your Healthy Swap
@@ -302,7 +305,7 @@ export function FoodSwapsPage() {
                   value={junkFood}
                   onChange={(e) => setJunkFood(e.target.value)}
                   placeholder="e.g., burger, pizza"
-                  className="w-full pl-10 pr-4 py-3 border-0 rounded-lg text-gray-900 focus:ring-2 focus:ring-white"
+                  className="w-full pl-10 pr-4 py-3 border-0 bg-white rounded-lg text-gray-900 focus:ring-2 focus:ring-white"
                 />
               </div>
             </div>
@@ -316,7 +319,7 @@ export function FoodSwapsPage() {
                 value={budget}
                 onChange={(e) => setBudget(e.target.value)}
                 placeholder="e.g., 50"
-                className="w-full px-4 py-3 border-0 rounded-lg text-gray-900 focus:ring-2 focus:ring-white"
+                className="w-full px-4 py-3 border-0 bg-white rounded-lg text-gray-900 focus:ring-2 focus:ring-white"
               />
             </div>
 
@@ -364,6 +367,14 @@ export function FoodSwapsPage() {
                   key={index}
                   className="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 hover:shadow-xl transition-all"
                 >
+                  {mobile ? (
+                    <button className="food-row" aria-expanded={expanded === swap.name}
+                      onClick={() => setExpanded(expanded === swap.name ? null : swap.name)}>
+                      <span aria-hidden="true" className="text-2xl">{swap.emoji}</span>
+                      <span><strong>{swap.name}</strong><small>₹{swap.cost} · {swap.cookTime}</small></span>
+                      <span aria-hidden="true">{expanded === swap.name ? '−' : '+'}</span>
+                    </button>
+                  ) : (
                   <div className="bg-gradient-to-br from-green-400 to-emerald-500 p-6 text-white">
                     <div className="text-5xl mb-3">{swap.emoji}</div>
                     <h3 className="text-xl font-bold">{swap.name}</h3>
@@ -375,7 +386,8 @@ export function FoodSwapsPage() {
                     </div>
                   </div>
 
-                  <div className="p-6 space-y-4">
+                  )}
+                  <div hidden={mobile && expanded !== swap.name} className="p-6 space-y-4">
                     {/* Nutrition Grid */}
                     <div className="grid grid-cols-3 gap-2">
                       <div className="bg-orange-50 rounded-lg p-2 text-center">

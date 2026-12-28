@@ -1,5 +1,7 @@
-import { useState, useEffect } from 'react';
-import { Search, Clock, DollarSign, Flame, ChefHat, Play, X, Heart, Edit2, Trash2, Save, AlertCircle } from 'lucide-react';
+import { FoodPhoto } from '../components/FoodPhoto';
+import { useMobile } from '../useMobile';
+import { useRef, useState, useEffect } from 'react';
+import { Search, Clock, IndianRupee, Flame, ChefHat, Play, X, Heart, Edit2, Trash2, Save, AlertCircle } from 'lucide-react';
 import { apiService } from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
 
@@ -22,6 +24,7 @@ type Recipe = {
 };
 
 export function RecipeFinderPage() {
+  const mobile = useMobile();
   const [searchType, setSearchType] = useState<'ingredients' | 'budget'>('ingredients');
   const batchSize = 9;
   const [visibleCount, setVisibleCount] = useState(batchSize);
@@ -29,6 +32,14 @@ export function RecipeFinderPage() {
   const [budgetFilter, setBudgetFilter] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (!selectedRecipe) return;
+    const node = dialog.current!;
+    node.showModal();
+    return () => node.close();
+  }, [selectedRecipe]);
+
   const [dynamicRecipes, setDynamicRecipes] = useState<Recipe[]>([]);
   const [customRecipes, setCustomRecipes] = useState<Recipe[]>([]);
   const [savedRecipeKeys, setSavedRecipeKeys] = useState<Set<string>>(new Set());
@@ -1383,11 +1394,11 @@ export function RecipeFinderPage() {
         </div>
 
         {/* Search and Filters */}
-        <div className="bg-white rounded-2xl p-6 shadow-lg mb-8">
+        <div className="recipe-filters bg-white rounded-2xl p-6 shadow-lg mb-8">
           <div className="grid md:grid-cols-2 gap-4 mb-4">
             <div>
               <label htmlFor="recipefinder-ingredient" className="block text-sm font-medium text-gray-700 mb-2">
-                Search by name or ingredient
+                {mobile ? 'Search recipes' : 'Search by name or ingredient'}
               </label>
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
@@ -1396,23 +1407,23 @@ export function RecipeFinderPage() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                  placeholder="E.g., dal, rice, egg..."
+                  placeholder="Dal, rice, egg"
                 />
               </div>
             </div>
 
             <div>
               <label htmlFor="recipefinder-budget" className="block text-sm font-medium text-gray-700 mb-2">
-                Maximum Budget (₹)
+                {mobile ? 'Max cost' : 'Maximum Budget (₹)'}
               </label>
               <div className="relative">
-                <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <IndianRupee className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                 <input id="recipefinder-budget"
                   type="number"
                   value={budgetFilter}
                   onChange={(e) => setBudgetFilter(e.target.value)}
                   className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                  placeholder="Enter max budget"
+                  placeholder={mobile ? '100' : 'Enter max budget'}
                 />
               </div>
             </div>
@@ -1423,6 +1434,7 @@ export function RecipeFinderPage() {
             {categories.map((cat) => (
               <button
                 key={cat}
+                aria-pressed={selectedCategory === cat}
                 onClick={() => setSelectedCategory(cat)}
                 className={`px-4 py-2 rounded-full transition-all ${
                   selectedCategory === cat
@@ -1522,7 +1534,7 @@ export function RecipeFinderPage() {
         )}
 
         {/* Recipe Cards */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="recipe-list grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredRecipes.slice(0, visibleCount).map((recipe) => (
             <div
               key={recipe.id}
@@ -1530,7 +1542,7 @@ export function RecipeFinderPage() {
               onClick={() => setSelectedRecipe(recipe)}
             >
               <div className="relative h-48">
-                <img
+                <FoodPhoto
                   src={recipe.image}
                   alt={recipe.name}
                   className="w-full h-full object-cover"
@@ -1583,6 +1595,10 @@ export function RecipeFinderPage() {
                 </div>
               </div>
 
+              <button className="recipe-brief" onClick={() => setSelectedRecipe(recipe)}>
+                <strong>{recipe.name}</strong>
+                <span>{recipe.time} min <b>₹{recipe.cost}</b></span>
+              </button>
               <div className="p-4">
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-sm text-gray-600 bg-gray-100 px-3 py-1 rounded-full">
@@ -1633,21 +1649,21 @@ export function RecipeFinderPage() {
 
         {/* Recipe Detail Modal */}
         {selectedRecipe && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
-            <div className="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+          <dialog ref={dialog} aria-label={selectedRecipe.name} className="recipe-dialog"
+            onCancel={() => setSelectedRecipe(null)}>
+            <div className="recipe-toolbar">
+              {mobile && <strong>Recipe details</strong>}
+              <button aria-label="Close recipe details" onClick={() => setSelectedRecipe(null)}
+              className="recipe-close"><X size={23} /></button>
+            </div>
+            <div className="recipe-scroll bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
               <div className="relative">
-                <img
+                <FoodPhoto
                   src={selectedRecipe.image}
                   alt={selectedRecipe.name}
                   className="w-full h-64 object-cover rounded-t-2xl"
                 />
-                <button
-                  aria-label="Close recipe details"
-                  onClick={() => setSelectedRecipe(null)}
-                  className="absolute top-4 right-4 bg-white rounded-full p-2 hover:bg-gray-100"
-                >
-                  <X className="w-6 h-6" />
-                </button>
+
               </div>
 
               <div className="p-8">
@@ -1666,7 +1682,7 @@ export function RecipeFinderPage() {
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
                   <div className="bg-green-50 rounded-lg p-3 text-center">
-                    <DollarSign className="w-6 h-6 text-green-600 mx-auto mb-1" />
+                    <IndianRupee className="w-6 h-6 text-green-600 mx-auto mb-1" />
                     <div className="font-bold text-green-600">₹{selectedRecipe.cost}</div>
                     <div className="text-xs text-gray-600">Cost</div>
                   </div>
@@ -1737,7 +1753,7 @@ export function RecipeFinderPage() {
                 </a>
               </div>
             </div>
-          </div>
+          </dialog>
         )}
       </div>
     </div>

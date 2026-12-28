@@ -1,9 +1,19 @@
-import { Outlet, Link, useLocation } from 'react-router';
-import { Home, User, LayoutDashboard, ChefHat, Menu, X, LogIn, LogOut } from 'lucide-react';
+import { Outlet, NavLink, Link, useLocation } from 'react-router';
+import { Search, BookOpen, ArrowRightLeft, Home, User, LayoutDashboard, ChefHat, Menu, X, LogIn, LogOut } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { MealTimeNotifications } from '../components/MealTimeNotifications';
 import { Sidebar } from '../components/Sidebar';
 import { useAuth } from '../../contexts/AuthContext';
+
+import '../../styles/mobile.css';
+
+const shortcuts = [
+  { to: '/dashboard', label: 'Home', Icon: Home },
+  { to: '/analyzer', label: 'Analyze', Icon: Search },
+  { to: '/recipes', label: 'Recipes', Icon: BookOpen },
+  { to: '/swaps', label: 'Swaps', Icon: ArrowRightLeft },
+  { to: '/profile', label: 'Profile', Icon: User },
+];
 
 export function RootLayout() {
   const location = useLocation();
@@ -16,10 +26,15 @@ export function RootLayout() {
   // Close sidebar on route change
   useEffect(() => {
     setSidebarOpen(false);
+    setMobileMenuOpen(false);
+    if (window.matchMedia('(max-width: 1023px)').matches) window.scrollTo(0, 0);
   }, [location.pathname]);
 
   // Only show sidebar for authenticated users (not on landing/login pages)
   const showSidebar = isAuthenticated && !isLanding && !isAdminLogin;
+
+  const appPage = !isLanding && !location.pathname.startsWith('/admin');
+  const showTabs = appPage && showSidebar && !['/login', '/signup'].includes(location.pathname);
 
   const handleLogout = () => {
     logout();
@@ -39,7 +54,7 @@ export function RootLayout() {
   const navItems = !isAuthenticated || isAdmin ? [...navigation, adminLink] : navigation;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-emerald-50">
+    <div data-page={appPage ? location.pathname.slice(1) : undefined} className="min-h-screen bg-gradient-to-br from-green-50 via-white to-emerald-50">
       {/* Meal Time Notifications */}
       {isAuthenticated && <MealTimeNotifications />}
 
@@ -263,9 +278,20 @@ export function RootLayout() {
           </nav>
 
           {/* Main Content Area */}
-          <main className="flex-1">
+          <main className="flex-1" data-tabs={showTabs}>
             <Outlet />
           </main>
+
+          {showTabs && !sidebarOpen && (
+            <nav aria-label="Quick navigation" className="mobile-tabs">
+              {shortcuts.map(({ to, label, Icon }) => (
+                <NavLink key={to} to={to}>
+                  <span><Icon size={21} aria-hidden="true" /></span>
+                  {label}
+                </NavLink>
+              ))}
+            </nav>
+          )}
 
           {/* Footer */}
           <footer className="bg-gradient-to-r from-green-600 to-emerald-600 text-white py-8 mt-20">

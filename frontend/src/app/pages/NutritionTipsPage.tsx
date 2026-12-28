@@ -1,3 +1,4 @@
+import { useMobile } from '../useMobile';
 import { useState } from 'react';
 import {
   Apple,
@@ -15,6 +16,8 @@ import {
 } from 'lucide-react';
 
 export function NutritionTipsPage() {
+  const mobile = useMobile();
+  const [expanded, setExpanded] = useState<number | string | null>(null);
   const [selectedCategory, setSelectedCategory] = useState('all');
 
   const categories = [
@@ -238,12 +241,12 @@ export function NutritionTipsPage() {
 
         {/* Category Filter */}
         <div className="mb-8">
-          <div className="flex flex-wrap gap-3">
+          <div className="tip-tabs flex flex-wrap gap-3">
             {categories.map((cat) => {
               const Icon = cat.icon;
               return (
                 <button
-                  key={cat.id}
+                  key={cat.id} aria-pressed={selectedCategory === cat.id}
                   onClick={() => setSelectedCategory(cat.id)}
                   className={`flex items-center space-x-2 px-5 py-3 rounded-xl transition-all ${
                     selectedCategory === cat.id
@@ -268,12 +271,18 @@ export function NutritionTipsPage() {
                 key={tip.id}
                 className="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 hover:shadow-xl transition-all"
               >
-                <div className={`bg-gradient-to-br ${tip.color} p-6 text-white`}>
+                {mobile ? (
+                  <button className="tip-toggle" aria-expanded={expanded === tip.id}
+                    onClick={() => setExpanded(expanded === tip.id ? null : tip.id)}>
+                    <Icon size={22} /><span>{tip.title}</span>
+                    <span aria-hidden="true">{expanded === tip.id ? '−' : '+'}</span>
+                  </button>
+                ) : <div className={`bg-gradient-to-br ${tip.color} p-6 text-white`}>
                   <Icon className="w-10 h-10 mb-3 opacity-90" />
                   <h3 className="text-2xl font-bold">{tip.title}</h3>
-                </div>
+                </div>}
 
-                <div className="p-6 space-y-4">
+                <div hidden={mobile && expanded !== tip.id} className="p-6 space-y-4">
                   <p className="text-gray-700">{tip.content}</p>
 
                   <div>
